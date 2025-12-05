@@ -1,0 +1,84 @@
+﻿@using CDM.Application.Common.Models.Configurations
+@using CDM.Application.Common.Interfaces
+@inject IConfigurationService _configurationService
+@inject ISnackbar _snackbarService
+
+@if (_model != null)
+{
+    <EditForm Model="_model" OnValidSubmit="FacebookConfigSubmit" style="width:100%;">
+        <DataAnnotationsValidator />
+
+        <MudText Typo="Typo.h6" Class="mt-4 mb-3" Color="Color.Primary">
+            <i class="bi bi-facebook me-2"></i>Configuración de Facebook
+        </MudText>
+
+        <MudTextField Class="mt-4"
+                      @bind-Value="_model.AppId"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Placeholder="App ID"
+                      For="@(() => _model.AppId)"
+                      Label="App ID">
+        </MudTextField>
+
+        <MudTextField Class="mt-4"
+                      @bind-Value="_model.AppSecret"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Placeholder="App Secret"
+                      For="@(() => _model.AppSecret)"
+                      Label="App Secret">
+        </MudTextField>
+
+        <MudTextField Class="mt-4"
+                      @bind-Value="_model.AccessToken"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Placeholder="Access Token"
+                      For="@(() => _model.AccessToken)"
+                      Label="Access Token">
+        </MudTextField>
+
+        <MudTextField Class="mt-4"
+                      @bind-Value="_model.PageId"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Placeholder="Page ID"
+                      For="@(() => _model.PageId)"
+                      Label="Page ID">
+        </MudTextField>
+
+        <div class="d-flex mt-4">
+            <MudSpacer />
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       ButtonType="ButtonType.Submit"
+                       StartIcon="@Icons.Material.Filled.Save">Guardar</MudButton>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private FacebookConfig? _model;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        await GetSettingsAsync();
+    }
+
+    private async Task GetSettingsAsync()
+    {
+        if (_model == null)
+        {
+            _model = await _configurationService.GetFacebookConfigAsync();
+        }
+    }
+
+    private async Task FacebookConfigSubmit()
+    {
+        if (_model == null) return;
+        await _configurationService.SaveFacebookConfigAsync(_model);
+        _snackbarService.Add("¡Configuración de Facebook guardada exitosamente!", Severity.Success);
+    }
+}

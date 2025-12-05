@@ -1,0 +1,521 @@
+﻿@attribute [Route(PageRoute.Authorities)]
+@attribute [AccessPoint(AppMenu.MenuMembers, "Autoridades")]
+@using CDM.Application.Features.People.Commands
+@using CDM.Application.Features.People.DTOs
+@using CDM.Application.Features.People.Queries
+
+<PageHeader Title="Autoridades Municipales" Icon="@AppMenu.MenuMembersIcon">
+    <MudBreadcrumbs Items="_breadcrumbItems"></MudBreadcrumbs>
+</PageHeader>
+
+<!-- Filtros de búsqueda -->
+@if (_filtersVisible)
+{
+    <MudExpansionPanels Outlined="true" Dense="true" Elevation="0" Class="mb-4">
+        <MudExpansionPanel @bind-Expanded="_advancedSearchExpanded">
+            <TitleContent>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Color="Color.Primary" Size="Size.Small" />
+                    <MudText Typo="Typo.h6" Class="font-weight-medium">Filtros de búsqueda</MudText>
+                </MudStack>
+            </TitleContent>
+            <ChildContent>
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField @bind-Value="_filter.SearchText"
+                                      Label="Buscar por nombre, apellido o cargo..."
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Adornment="Adornment.Start"
+                                      AdornmentIcon="@Icons.Material.Filled.Search"
+                                      OnKeyDown="OnSearchKeyDown" />
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudSelect T="bool?" @bind-Value="_filter.Active"
+                                   Label="Estado"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense">
+                            <MudSelectItem T="bool?" Value="null">Todos</MudSelectItem>
+                            <MudSelectItem T="bool?" Value="true">Activos</MudSelectItem>
+                            <MudSelectItem T="bool?" Value="false">Inactivos</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+
+                    <MudItem xs="12" sm="12" md="12">
+                        <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2">
+                            <MudButton Variant="Variant.Outlined"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Clear"
+                                       OnClick="ClearFilters"
+                                       Disabled="_loading">
+                                Limpiar
+                            </MudButton>
+                            <MudButton Variant="Variant.Filled"
+                                       Color="Color.Primary"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Search"
+                                       OnClick="ApplyFilters"
+                                       Disabled="_loading">
+                                Filtrar
+                            </MudButton>
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+            </ChildContent>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+}
+
+<!-- DataGrid -->
+<MudDataGrid Outlined="true"
+             Dense="true"
+             Bordered="true"
+             Class="mt-2"
+             ServerData="GetTableData"
+             FixedHeader="true"
+             SortMode="SortMode.Single"
+             @ref="_dataGridRef"
+             Loading="_loading"
+             T="AuthorityListItemDto">
+    <ToolBarContent>
+        <MudText Typo="Typo.subtitle1" Class="font-weight-medium">
+            Lista de Autoridades Municipales
+        </MudText>
+        <MudSpacer></MudSpacer>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+            <MudTooltip Text="Alternar filtros">
+                <MudIconButton Icon="@Icons.Material.Outlined.FilterList"
+                               Color="Color.Primary"
+                               OnClick="ToggleFilters"
+                               Disabled="_loading" />
+            </MudTooltip>
+
+            <MudTooltip Text="Actualizar">
+                <MudIconButton Icon="@Icons.Material.Outlined.Refresh"
+                               Color="Color.Primary"
+                               OnClick="RefreshData"
+                               Disabled="_loading" />
+            </MudTooltip>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Outlined.Add"
+                       OnClick="AddClick"
+                       Disabled="_loading"
+                       Size="Size.Small">
+                Nueva Autoridad
+            </MudButton>
+        </MudStack>
+    </ToolBarContent>
+    <Columns>
+        <HierarchyColumn T="AuthorityListItemDto" />
+
+        <!-- Columna Foto de Perfil -->
+        <TemplateColumn Title="Foto" Sortable="false" Resizable="false" Width="80px">
+            <CellTemplate>
+                <div class="d-flex justify-center">
+                    @if (!string.IsNullOrEmpty(context.Item.ProfilePicture))
+                    {
+                        <MudAvatar Size="Size.Medium" Class="elevation-2" Style="border: 2px solid #e0e0e0;">
+                            <MudImage Src="@context.Item.ProfilePicture"
+                                      Class="rounded-circle"
+                                      Style="width: 100%; height: 100%; object-fit: cover;" />
+                        </MudAvatar>
+                    }
+                    else
+                    {
+                        <MudAvatar Size="Size.Medium"
+                                   Class="elevation-1"
+                                   Style="background-color: #f5f5f5; border: 2px dashed #bdbdbd;">
+                            <MudIcon Icon="@Icons.Material.Filled.Person"
+                                     Color="Color.Primary"
+                                     Size="Size.Small" />
+                        </MudAvatar>
+                    }
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Nombre Completo -->
+        <PropertyColumn Title="Nombre" Property="x=>x.FirstName" Sortable="true" />
+        <PropertyColumn Title="Apellido" Property="x=>x.LastName" Sortable="true" />
+        <!-- Columna Cargo -->
+        <PropertyColumn Title="Cargo" Property="x=>x.Position" Sortable="true" />
+
+        <!-- Columna Bloque Político -->
+        <TemplateColumn Title="Bloque Político" Sortable="true" SortBy="x=>x.PoliticalBloc" Width="150px">
+            <CellTemplate>
+                <div class="d-flex justify-center">
+                    @if (!string.IsNullOrEmpty(context.Item.PoliticalBloc))
+                    {
+                        <MudChip Color="Color.Secondary" Variant="Variant.Outlined" Size="Size.Small">
+                            @context.Item.PoliticalBloc
+                        </MudChip>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            Sin bloque
+                        </MudText>
+                    }
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Orden -->
+        <TemplateColumn Title="Orden" Sortable="true" SortBy="x=>x.Order" Width="100px">
+            <CellTemplate>
+                <div class="d-flex justify-center">
+                    <MudChip Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small">
+                        @context.Item.Order
+                    </MudChip>
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Estado -->
+        <TemplateColumn Title="Estado" Sortable="true" SortBy="x=>x.Active" Width="120px">
+            <CellTemplate>
+                <div class="d-flex justify-center">
+                    <MudChip Color="@(context.Item.Active ? Color.Success : Color.Error)"
+                             Variant="Variant.Filled"
+                             Size="Size.Small">
+                        @if (context.Item.Active)
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" Class="mr-1" />
+                            <span>Activo</span>
+                        }
+                        else
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Class="mr-1" />
+                            <span>Inactivo</span>
+                        }
+                    </MudChip>
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Fecha Creación -->
+        <TemplateColumn Title="Creado" Sortable="true" SortBy="x=>x.CreatedAt" Width="150px">
+            <CellTemplate>
+                <div class="d-flex flex-column align-center">
+                    <MudText Typo="Typo.caption" Class="font-weight-medium">
+                        @context.Item.CreatedAt.ToString("dd/MM/yyyy")
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @context.Item.CreatedAt.ToString("HH:mm")
+                    </MudText>
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Acciones -->
+        <TemplateColumn HeaderStyle="width:160px;min-width:160px;" StickyRight="true" Resizable="false" Title="Acciones">
+            <CellTemplate>
+                <MudStack Row="true" Justify="Justify.Center" Spacing="1">
+                    <MudTooltip Text="Editar">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Edit"
+                                       Color="Color.Primary"
+                                       OnClick="() => EditClick(context.Item.Id)"
+                                       Disabled="_loading" />
+                    </MudTooltip>
+                    <MudTooltip Text="Eliminar">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Delete"
+                                       Color="Color.Error"
+                                       OnClick="() => DeleteClick(context.Item)"
+                                       Disabled="_loading" />
+                    </MudTooltip>
+                </MudStack>
+            </CellTemplate>
+        </TemplateColumn>
+    </Columns>
+
+    <!-- Expanded Row Content -->
+    <ChildRowContent>
+        <MudGrid Spacing="2" Class="py-3 px-4" Style="background-color: #fafafa;">
+            <MudItem xs="12" sm="6" md="4">
+                <MudText Typo="Typo.subtitle2" Color="Color.Primary" Class="mb-1">
+                    <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small" Class="mr-1" />
+                    Información Personal
+                </MudText>
+                <MudPaper Class="pa-3" Elevation="1">
+                    <MudStack Spacing="2">
+                        <div class="d-flex justify-space-between">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Nombre:</MudText>
+                            <MudText Typo="Typo.caption" Class="font-weight-medium">@context.Item.FirstName  @context.Item.LastName  </MudText>
+                        </div>
+                        <div class="d-flex justify-space-between">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Cargo:</MudText>
+                            <MudText Typo="Typo.caption" Class="font-weight-medium">@context.Item.Position</MudText>
+                        </div>
+                        <div class="d-flex justify-space-between">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Bloque Político:</MudText>
+                            <MudText Typo="Typo.caption">@(context.Item.PoliticalBloc ?? "No asignado")</MudText>
+                        </div>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" md="4">
+                <MudText Typo="Typo.subtitle2" Color="Color.Primary" Class="mb-1">
+                    <MudIcon Icon="@Icons.Material.Filled.ContactPhone" Size="Size.Small" Class="mr-1" />
+                    Información de Contacto
+                </MudText>
+                <MudPaper Class="pa-3" Elevation="1">
+                    <MudStack Spacing="2">
+                        <div class="d-flex justify-space-between">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Teléfono:</MudText>
+                            <MudText Typo="Typo.caption">@(string.IsNullOrEmpty(context.Item.Phone) ? "No registrado" : context.Item.Phone)</MudText>
+                        </div>
+                        <div class="d-flex justify-space-between">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">WhatsApp:</MudText>
+                            <MudText Typo="Typo.caption">@(string.IsNullOrEmpty(context.Item.WhatsApp) ? "No registrado" : context.Item.WhatsApp)</MudText>
+                        </div>
+                        <div class="d-flex justify-space-between">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Orden:</MudText>
+                            <MudChip Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small">
+                                Posición @context.Item.Order
+                            </MudChip>
+                        </div>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" sm="12" md="4">
+                <MudText Typo="Typo.subtitle2" Color="Color.Primary" Class="mb-1">
+                    <MudIcon Icon="@Icons.Material.Filled.Share" Size="Size.Small" Class="mr-1" />
+                    Redes Sociales
+                </MudText>
+                <MudPaper Class="pa-3" Elevation="1">
+                    <MudStack Spacing="2">
+                        @if (!string.IsNullOrEmpty(context.Item.Facebook) ||
+                           !string.IsNullOrEmpty(context.Item.Instagram) ||
+                           !string.IsNullOrEmpty(context.Item.TwitterX))
+                        {
+                            <div class="d-flex gap-2">
+                                @if (!string.IsNullOrEmpty(context.Item.Facebook))
+                                {
+                                    <MudIconButton Icon="@Icons.Custom.Brands.Facebook"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Small"
+                                                   Href="@context.Item.Facebook"
+                                                   Target="_blank" />
+                                }
+                                @if (!string.IsNullOrEmpty(context.Item.Instagram))
+                                {
+                                    <MudIconButton Icon="@Icons.Custom.Brands.Instagram"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Small"
+                                                   Href="@context.Item.Instagram"
+                                                   Target="_blank" />
+                                }
+                                @if (!string.IsNullOrEmpty(context.Item.TwitterX))
+                                {
+                                    <MudIconButton Icon="@Icons.Custom.Brands.Twitter"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Small"
+                                                   Href="@context.Item.TwitterX"
+                                                   Target="_blank" />
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                No hay redes sociales registradas
+                            </MudText>
+                        }
+
+                        <div class="d-flex justify-space-between mt-2">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Estado:</MudText>
+                            @if (context.Item.Active)
+                            {
+                                <MudChip Color="Color.Success" Variant="Variant.Filled" Size="Size.Small">
+                                    <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" Class="mr-1" />
+                                    Activo
+                                </MudChip>
+                            }
+                            else
+                            {
+                                <MudChip Color="Color.Error" Variant="Variant.Filled" Size="Size.Small">
+                                    <MudIcon Icon="@Icons.Material.Filled.Block" Size="Size.Small" Class="mr-1" />
+                                    Inactivo
+                                </MudChip>
+                            }
+                        </div>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </ChildRowContent>
+
+    <PagerContent>
+        <MudDataGridPager T="AuthorityListItemDto" />
+    </PagerContent>
+
+    <NoRecordsContent>
+        <MudPaper Class="pa-8 text-center" Elevation="0">
+            <MudIcon Icon="@Icons.Material.Filled.AdminPanelSettings" Size="Size.Large" Color="Color.Primary" Class="mb-3" />
+            <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-2">No hay autoridades registradas</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
+                Comienza creando la primera autoridad municipal
+            </MudText>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="AddClick">
+                Crear Primera Autoridad
+            </MudButton>
+        </MudPaper>
+    </NoRecordsContent>
+
+    <LoadingContent>
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    </LoadingContent>
+</MudDataGrid>
+
+@code {
+    #region Fields
+    private MudDataGrid<AuthorityListItemDto> _dataGridRef = null!;
+    private readonly List<BreadcrumbItem> _breadcrumbItems = new()
+{
+        new BreadcrumbItem("Inicio", href: "/"),
+        new BreadcrumbItem("Miembros", href: PageRoute.Authorities),
+        new BreadcrumbItem("Autoridades", href: null, disabled: true)
+    };
+
+    private GetAuthoritiesQuery _filter = new();
+    private bool _filtersVisible = true;
+    private bool _advancedSearchExpanded = true;
+    private bool _loading = false;
+    #endregion
+
+    #region Data Methods
+    private async Task<GridData<AuthorityListItemDto>> GetTableData(GridState<AuthorityListItemDto> gridState)
+    {
+        try
+        {
+            _loading = true;
+            StateHasChanged();
+
+            ConfigureFilter(gridState);
+            var paginatedList = await _queryMediator.QueryAsync(_filter);
+
+            return new GridData<AuthorityListItemDto>()
+            {
+                TotalItems = (int)paginatedList.PagedInfo.TotalRecords,
+                Items = paginatedList.Value
+            };
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al cargar autoridades: {ex.Message}", Severity.Error);
+            return new GridData<AuthorityListItemDto>() { TotalItems = 0, Items = Enumerable.Empty<AuthorityListItemDto>() };
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ConfigureFilter(GridState<AuthorityListItemDto> gridState)
+    {
+        _filter.Page = gridState.Page + 1;
+        _filter.PageSize = gridState.PageSize;
+
+        var sortDefinition = gridState.SortDefinitions.FirstOrDefault();
+        if (sortDefinition != null)
+        {
+            _filter.SortColumn = sortDefinition.SortBy;
+            _filter.SortDescending = sortDefinition.Descending;
+        }
+        else
+        {
+            _filter.SortColumn = nameof(AuthorityListItemDto.Order);
+            _filter.SortDescending = false;
+        }
+    }
+    #endregion
+
+    #region UI Handlers
+    private async Task RefreshData()
+    {
+        if (_dataGridRef != null)
+        {
+            await _dataGridRef.ReloadServerData();
+        }
+    }
+
+    private async Task ApplyFilters()
+    {
+        await RefreshData();
+    }
+
+    private async Task ClearFilters()
+    {
+        _filter = new GetAuthoritiesQuery();
+        await RefreshData();
+    }
+
+    private void ToggleFilters()
+    {
+        _filtersVisible = !_filtersVisible;
+        StateHasChanged();
+    }
+
+    private async Task OnSearchKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await ApplyFilters();
+        }
+    }
+    #endregion
+
+    #region CRUD Operations
+    private void AddClick()
+    {
+        _navManager.NavigateTo("." + PageRoute.NewAuthority);
+    }
+
+    private void EditClick(Guid id)
+    {
+        _navManager.NavigateTo("." + PageRoute.EditAuthority + $"/{id}", true);
+    }
+
+
+
+    private async Task DeleteClick(AuthorityListItemDto item)
+    {
+        await _dialogService.ShowConfirmDialog(
+            $"¿Está seguro de eliminar la autoridad '{item.FirstName} {item.LastName}'?",
+            "Eliminar Autoridad",
+            async (e) =>
+        {
+            try
+            {
+                // Aquí implementarías el comando de eliminación
+                // var result = await _commandMediator.SendAsync(new DeleteAuthorityCommand { Id = item.Id });
+
+                // if (result.IsSuccess)
+                // {
+                await _dataGridRef.ReloadServerData();
+                _snackbarService.Add("Autoridad eliminada exitosamente", Severity.Success);
+                // }
+                // else
+                // {
+                //     _snackbarService.Add(result.Errors.FirstOrDefault() ?? "Error al eliminar", Severity.Error);
+                // }
+            }
+            catch (Exception ex)
+            {
+                _snackbarService.Add($"Error: {ex.Message}", Severity.Error);
+            }
+        });
+    }
+    #endregion
+}

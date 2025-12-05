@@ -1,0 +1,245 @@
+﻿@attribute [Route(PageRoute.News2)]
+@using CDM.Web.Client.Services.DTOs
+@using CDM.Web.Client.Services
+@using Ardalis.Result
+@rendermode RenderMode.InteractiveAuto
+
+@inject INewsService NewsService
+@implements IDisposable
+
+<PageTitle>News</PageTitle>
+
+<h3>News List</h3>
+
+<!-- Filtros -->
+<div class="mb-3 p-3 border rounded">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input @bind="searchText" @bind:event="oninput"
+                   class="form-control" placeholder="Search news..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">State</label>
+            <select @bind="selectedState" class="form-select">
+                <option value="">All</option>
+                <option value="Draft">Draft</option>
+                <option value="Published">Published</option>
+                <option value="Archived">Archived</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Page Size</label>
+            <select @bind="pageSize" class="form-select">
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button @onclick="RefreshData" class="btn btn-primary w-100">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Loading -->
+@if (isLoading)
+{
+    <div class="text-center p-4">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p>Loading news...</p>
+    </div>
+}
+else if (newsResult?.Value == null || !newsResult.Value.Any())
+{
+    <div class="alert alert-info">
+        No news found.
+    </div>
+}
+else
+{
+    <!-- Tabla de resultados -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>
+                        <a href="javascript:void(0)" @onclick="() => SortBy(nameof(NewsListItemDto.Title))">
+                            Title
+                            @if (sortColumn == nameof(NewsListItemDto.Title))
+                            {
+                                <i class="fas fa-sort-@(sortDescending ? "down" : "up")"></i>
+                            }
+                        </a>
+                    </th>
+                    <th>
+                        <a href="javascript:void(0)" @onclick="() => SortBy(nameof(NewsListItemDto.CreatedAt))">
+                            Created Date
+                            @if (sortColumn == nameof(NewsListItemDto.CreatedAt))
+                            {
+                                <i class="fas fa-sort-@(sortDescending ? "down" : "up")"></i>
+                            }
+                        </a>
+                    </th>
+                    <th>State</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var newsItem in newsResult.Value)
+                {
+                    <tr>
+                        <td>@newsItem.Title</td>
+                        <td>@newsItem.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <span class="badge bg-@GetStateBadgeColor(newsItem.State)">
+                                @newsItem.State
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación -->
+    @if (newsResult.PagedInfo.TotalPages > 1)
+    {
+        <nav aria-label="News pagination">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" href="javascript:void(0)" @onclick="() => ChangePage(currentPage - 1)">
+                        Previous
+                    </a>
+                </li>
+
+                @for (int i = 1; i <= newsResult.PagedInfo.TotalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" href="javascript:void(0)" @onclick="() => ChangePage(i)">
+                            @i
+                        </a>
+                    </li>
+                }
+
+                <li class="page-item @(currentPage == newsResult.PagedInfo.TotalPages ? "disabled" : "")">
+                    <a class="page-link" href="javascript:void(0)" @onclick="() => ChangePage(currentPage + 1)">
+                        Next
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+
+    <!-- Información de paginación -->
+    <div class="text-muted text-center">
+        Showing @((currentPage - 1) * pageSize + 1) to @Math.Min(currentPage * pageSize, newsResult.PagedInfo.TotalRecords)
+        of @newsResult.PagedInfo.TotalRecords entries
+    </div>
+}
+
+@code {
+    private PagedResult<List<NewsListItemDto>>? newsResult;
+    private bool isLoading = false;
+
+    // Parámetros de búsqueda
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private string sortColumn = "Title";
+    private bool sortDescending = false;
+    private string? searchText;
+    private NewsState? selectedState;
+
+    private Timer? debounceTimer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadNewsAsync();
+    }
+
+    private async Task LoadNewsAsync()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            newsResult = await NewsService.GetNewsAsync(
+                page: currentPage,
+                pageSize: pageSize,
+                sortColumn: sortColumn,
+                sortDescending: sortDescending,
+                searchText: searchText,
+                state: selectedState
+            );
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task RefreshData()
+    {
+        currentPage = 1;
+        await LoadNewsAsync();
+    }
+
+    private async Task SortBy(string column)
+    {
+        if (sortColumn == column)
+        {
+            sortDescending = !sortDescending;
+        }
+        else
+        {
+            sortColumn = column;
+            sortDescending = false;
+        }
+
+        await LoadNewsAsync();
+    }
+
+    private async Task ChangePage(int page)
+    {
+        if (page >= 1 && page <= (newsResult?.PagedInfo.TotalPages ?? 1))
+        {
+            currentPage = page;
+            await LoadNewsAsync();
+        }
+    }
+
+    private void OnSearchTextChanged(ChangeEventArgs e)
+    {
+        searchText = e.Value?.ToString();
+
+        // Debounce para evitar muchas llamadas API
+        debounceTimer?.Dispose();
+        debounceTimer = new Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+            {
+                currentPage = 1;
+                await LoadNewsAsync();
+            });
+        }, null, 500, Timeout.Infinite);
+    }
+
+    private string GetStateBadgeColor(NewsState state) => state switch
+    {
+        NewsState.Draft => "warning",
+        NewsState.Published => "success",
+        NewsState.Filed => "secondary",
+        _ => "light"
+    };
+
+    public void Dispose()
+    {
+        debounceTimer?.Dispose();
+    }
+}

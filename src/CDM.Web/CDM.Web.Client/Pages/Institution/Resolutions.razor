@@ -1,0 +1,271 @@
+﻿@attribute [Route(PageRoute.Resolutions)]
+@using CDM.Web.Client.Services
+@using CDM.Web.Client.Services.DTOs
+@using CDM.Web.Client.Helpers
+@inject IApiClientService ApiClient
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 text-primary mb-2">
+                        <i class="bi bi-file-text me-2"></i>Resoluciones Municipales
+                    </h1>
+                    <p class="text-muted mb-0">Documentos oficiales de resoluciones emitidas por la municipalidad</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <!-- Buscador -->
+                    <div class="input-group" style="max-width: 300px;">
+                        <input type="text"
+                               class="form-control"
+                               placeholder="Buscar resoluciones..."
+                               @bind="searchText"
+                               @bind:event="oninput"
+                               @onkeyup="OnSearchKeyUp" />
+                        <button class="btn btn-outline-secondary" type="button" @onclick="Search">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading)
+    {
+        <div class="row">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-2 text-muted">Cargando resoluciones...</p>
+            </div>
+        </div>
+    }
+
+    <!-- Content -->
+    @if (!isLoading && resolutions?.Any() == true)
+    {
+        <div class="row">
+            @foreach (var resolution in resolutions)
+            {
+                var iconClass = DocumentHelper.GetFileIcon(resolution.FileName);
+                var iconColor = DocumentHelper.GetFileIconColor(resolution.FileName);
+                <div class="col-12 col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="flex-shrink-0">
+                                    <i class="bi @iconClass @iconColor fs-2"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h5 class="card-title text-truncate" title="@resolution.Name">
+                                        @resolution.Name
+                                    </h5>
+                                    <p class="card-text text-muted small mb-1">
+                                        <i class="bi bi-calendar me-1"></i>
+                                        @(resolution.ActivatedDate?.ToString("dd/MM/yyyy") ?? "Sin fecha")
+                                    </p>
+                                    <p class="card-text text-muted small">
+                                        <i class="bi bi-sort-numeric-up me-1"></i>
+                                        Orden: @resolution.Order
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted text-truncate me-2" title="@resolution.FileName">
+                                    <i class="bi bi-file-earmark me-1"></i>@resolution.FileName
+                                </small>
+                                <div class="btn-group" role="group">
+                                    <button class="btn btn-outline-primary btn-sm" @onclick="() => ViewDocument(resolution)"
+                                            title="Ver en el navegador">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="btn btn-primary btn-sm" @onclick="() => DownloadDocument(resolution)"
+                                            title="Descargar archivo">
+                                        <i class="bi bi-download"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages > 1)
+        {
+            <div class="row mt-4">
+                <div class="col-12">
+                    <nav aria-label="Paginación de resoluciones">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                                <a class="page-link" href="javascript:void(0)" @onclick="() => ChangePage(currentPage - 1)">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+
+                            @for (int i = 1; i <= totalPages; i++)
+                            {
+                                <li class="page-item @(i == currentPage ? "active" : "")">
+                                    <a class="page-link" href="javascript:void(0)" @onclick="() => ChangePage(i)">@i</a>
+                                </li>
+                            }
+
+                            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                                <a class="page-link" href="javascript:void(0)" @onclick="() => ChangePage(currentPage + 1)">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        }
+    }
+
+    <!-- Empty State -->
+    @if (!isLoading && resolutions?.Any() == false)
+    {
+        <div class="row">
+            <div class="col-12 text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-file-text display-1 text-muted"></i>
+                </div>
+                <h3 class="h4 text-muted mb-3">No se encontraron resoluciones</h3>
+                <p class="text-muted mb-4">
+                    @(string.IsNullOrEmpty(searchText)
+                        ? "No hay resoluciones disponibles en este momento."
+                        : $"No se encontraron resoluciones para '{searchText}'")
+                </p>
+                @if (!string.IsNullOrEmpty(searchText))
+                {
+                    <button class="btn btn-outline-primary" @onclick="ClearSearch">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar búsqueda
+                    </button>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<PublicDocumentDto>? resolutions;
+    private bool isLoading = true;
+    private string searchText = string.Empty;
+    private int currentPage = 1;
+    private int pageSize = 9;
+    private int totalItems = 0;
+    private int totalPages => (int)Math.Ceiling((double)totalItems / pageSize);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadResolutions();
+    }
+
+    private async Task LoadResolutions()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            var result = await ApiClient.GetResolutionsAsync(currentPage, pageSize, searchText);
+
+            if (result != null && result.IsSuccess)
+            {
+                resolutions = result.Value?.ToList() ?? new List<PublicDocumentDto>();
+                totalItems = (int)result.PagedInfo.TotalRecords;
+            }
+            else
+            {
+                resolutions = new List<PublicDocumentDto>();
+                totalItems = 0;
+            }
+        }
+        catch (Exception ex)
+        {
+            resolutions = new List<PublicDocumentDto>();
+            totalItems = 0;
+            Console.WriteLine($"Error loading resolutions: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ChangePage(int page)
+    {
+        if (page < 1 || page > totalPages) return;
+
+        currentPage = page;
+        await LoadResolutions();
+    }
+
+    private async void OnSearchKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Search();
+        }
+    }
+
+    private async Task Search()
+    {
+        currentPage = 1;
+        await LoadResolutions();
+    }
+
+    private async Task ClearSearch()
+    {
+        searchText = string.Empty;
+        currentPage = 1;
+        await LoadResolutions();
+    }
+
+    private async Task DownloadDocument(PublicDocumentDto document)
+    {
+        try
+        {
+            var downloadUrl = await ApiClient.GetDocumentDownloadUrl(document.Id);
+            if (!string.IsNullOrEmpty(downloadUrl))
+            {
+                // Abrir en nueva pestaña/página
+                await JSRuntime.InvokeVoidAsync("open", downloadUrl, "_blank");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error downloading document: {ex.Message}");
+            // Mostrar mensaje de error al usuario
+        }
+    }
+
+    private async Task ViewDocument(PublicDocumentDto document)
+    {
+        try
+        {
+            var viewUrl = await ApiClient.GetDocumentViewUrl(document.Id);
+            if (!string.IsNullOrEmpty(viewUrl))
+            {
+                // Abrir en nueva pestaña para visualización
+                await JSRuntime.InvokeVoidAsync("open", viewUrl, "_blank");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error viewing document: {ex.Message}");
+        }
+    }
+
+}

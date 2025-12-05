@@ -1,0 +1,94 @@
+﻿@* TwitterConfig.razor *@
+@using CDM.Application.Common.Models.Configurations
+@using CDM.Application.Common.Interfaces
+@inject IConfigurationService _configurationService
+@inject ISnackbar _snackbarService
+
+@if (_model != null)
+{
+    <EditForm Model="_model" OnValidSubmit="TwitterConfigSubmit" style="width:100%;">
+        <DataAnnotationsValidator />
+
+        <MudText Typo="Typo.h6" Class="mt-4 mb-3" Color="Color.Primary">
+            <i class="bi bi-twitter me-2"></i>Configuración de Twitter
+        </MudText>
+
+        <MudTextField Class="mt-4"
+                      @bind-Value="_model.ConsumerKey"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Placeholder="Consumer Key"
+                      For="@(() => _model.ConsumerKey)"
+                      Label="Consumer Key">
+        </MudTextField>
+
+        <MudTextField Class="mt-4"
+                      @bind-Value="_model.ConsumerSecret"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Placeholder="Consumer Secret"
+                      For="@(() => _model.ConsumerSecret)"
+                      Label="Consumer Secret">
+        </MudTextField>
+
+        <MudTextField Class="mt-4"
+                      @bind-Value="_model.AccessToken"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Placeholder="Access Token"
+                      For="@(() => _model.AccessToken)"
+                      Label="Access Token">
+        </MudTextField>
+
+        <MudTextField Class="mt-4"
+                      @bind-Value="_model.AccessTokenSecret"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Placeholder="Access Token Secret"
+                      For="@(() => _model.AccessTokenSecret)"
+                      Label="Access Token Secret">
+        </MudTextField>
+
+        <MudTextField Class="mt-4"
+                      @bind-Value="_model.Username"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Placeholder="Nombre de Usuario"
+                      For="@(() => _model.Username)"
+                      Label="Username">
+        </MudTextField>
+
+        <div class="d-flex mt-4">
+            <MudSpacer />
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       ButtonType="ButtonType.Submit"
+                       StartIcon="@Icons.Material.Filled.Save">Guardar</MudButton>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private TwitterConfig? _model;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        await GetSettingsAsync();
+    }
+
+    private async Task GetSettingsAsync()
+    {
+        if (_model == null)
+        {
+            _model = await _configurationService.GetTwitterConfigAsync();
+        }
+    }
+
+    private async Task TwitterConfigSubmit()
+    {
+        if (_model == null) return;
+        await _configurationService.SaveTwitterConfigAsync(_model);
+        _snackbarService.Add("¡Configuración de Twitter guardada exitosamente!", Severity.Success);
+    }
+}

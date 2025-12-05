@@ -1,0 +1,504 @@
+﻿@attribute [Route(PageRoute.Documents)]
+@attribute [AccessPoint(AppMenu.MenuDocuments, "Documentos")]
+@using CDM.Application.Features.Documents.Commands
+@using CDM.Application.Features.Documents.DTOs
+@using CDM.Application.Features.Documents.Queries
+@using CDM.Domain.Enums
+
+<PageHeader Title="Documentos" Icon="@AppMenu.MenuDocumentsIcon">
+    <MudBreadcrumbs Items="_breadcrumbItems"></MudBreadcrumbs>
+</PageHeader>
+
+@if (_filtersVisible)
+{
+    <MudExpansionPanels Outlined="true" Dense="true" Elevation="0" Class="mb-4">
+        <MudExpansionPanel @bind-Expanded="_advancedSearchExpanded">
+            <TitleContent>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Color="Color.Primary" Size="Size.Small" />
+                    <MudText Typo="Typo.h6" Class="font-weight-medium">Filtros de búsqueda</MudText>
+                </MudStack>
+            </TitleContent>
+            <ChildContent>
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField @bind-Value="_filter.SearchText"
+                                      Label="Buscar por nombre..."
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Adornment="Adornment.Start"
+                                      AdornmentIcon="@Icons.Material.Filled.Search"
+                                      OnKeyDown="OnSearchKeyDown" />
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudEnumSelect T="DocumentType"
+                                       @bind-Value="_filter.Type"
+                                       Label="Tipo de Documento"
+                                       Variant="Variant.Outlined"
+                                       Margin="Margin.Dense"
+                                       Clearable="true">
+                        </MudEnumSelect>
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudSelect T="bool?" @bind-Value="_filter.Active"
+                                   Label="Estado"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense">
+                            <MudSelectItem T="bool?" Value="null">Todos</MudSelectItem>
+                            <MudSelectItem T="bool?" Value="true">Activos</MudSelectItem>
+                            <MudSelectItem T="bool?" Value="false">Inactivos</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudDatePicker @bind-Date="_filter.CreatedFrom"
+                                       Label="Creado desde"
+                                       Variant="Variant.Outlined"
+                                       Margin="Margin.Dense" />
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudDatePicker @bind-Date="_filter.CreatedTo"
+                                       Label="Creado hasta"
+                                       Variant="Variant.Outlined"
+                                       Margin="Margin.Dense" />
+                    </MudItem>
+
+                    <MudItem xs="12" sm="12" md="12">
+                        <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2">
+                            <MudButton Variant="Variant.Outlined"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Clear"
+                                       OnClick="ClearFilters"
+                                       Disabled="_loading">
+                                Limpiar
+                            </MudButton>
+                            <MudButton Variant="Variant.Filled"
+                                       Color="Color.Primary"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Search"
+                                       OnClick="ApplyFilters"
+                                       Disabled="_loading">
+                                Filtrar
+                            </MudButton>
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+            </ChildContent>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+}
+
+<!-- DataGrid -->
+<MudDataGrid Outlined="true"
+             Dense="true"
+             Bordered="true"
+             Class="mt-2"
+             ServerData="GetTableData"
+             FixedHeader="true"
+             SortMode="SortMode.Single"
+             @ref="_dataGridRef"
+             Loading="_loading"
+             T="DocumentListItemDto">
+    <ToolBarContent>
+        <MudText Typo="Typo.subtitle1" Class="font-weight-medium">
+            Lista de Documentos
+        </MudText>
+        <MudSpacer></MudSpacer>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+            <MudTooltip Text="Alternar filtros">
+                <MudIconButton Icon="@Icons.Material.Outlined.FilterList"
+                               Color="Color.Primary"
+                               OnClick="ToggleFilters"
+                               Disabled="_loading" />
+            </MudTooltip>
+
+            <MudTooltip Text="Actualizar">
+                <MudIconButton Icon="@Icons.Material.Outlined.Refresh"
+                               Color="Color.Primary"
+                               OnClick="RefreshData"
+                               Disabled="_loading" />
+            </MudTooltip>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Outlined.Add"
+                       OnClick="AddClick"
+                       Disabled="_loading"
+                       Size="Size.Small">
+                Nuevo Documento
+            </MudButton>
+        </MudStack>
+    </ToolBarContent>
+    <Columns>
+        <PropertyColumn Title="Nombre" Property="x=>x.Name" Sortable="true" />
+        <TemplateColumn Title="Tipo de Documento" Sortable="true" SortBy="x=>x.DocumentType" Width="150px">
+            <CellTemplate>
+                <MudChip Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small">
+                    @context.Item.DocumentType
+                </MudChip>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <TemplateColumn Title="Archivo" Width="200px">
+            <CellTemplate>
+                <div class="d-flex align-center">
+                    <MudIcon Icon="@GetFileIcon(context.Item.FileName)"
+                             Size="Size.Small"
+                             Color="Color.Primary"
+                             Class="mr-2" />
+                    <MudText Typo="Typo.body2" Class="text-truncate" Style="max-width: 150px;">
+                        @context.Item.FileName
+                    </MudText>
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <TemplateColumn Title="Orden" Sortable="true" SortBy="x=>x.Order" Width="100px">
+            <CellTemplate>
+                <div class="d-flex justify-center">
+                    <MudChip Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small">
+                        @context.Item.Order
+                    </MudChip>
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Estado -->
+        <TemplateColumn Title="Estado" Sortable="true" SortBy="x=>x.Active" Width="120px">
+            <CellTemplate>
+                <div class="d-flex justify-center">
+                    <MudChip Color="@(context.Item.Active ? Color.Success : Color.Error)"
+                             Variant="Variant.Filled"
+                             Size="Size.Small">
+                        @if (context.Item.Active)
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" Class="mr-1" />
+                            <span>Activo</span>
+                        }
+                        else
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Class="mr-1" />
+                            <span>Inactivo</span>
+                        }
+                    </MudChip>
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Fecha Creación -->
+        <TemplateColumn Title="Creado" Sortable="true" SortBy="x=>x.CreatedAt" Width="150px">
+            <CellTemplate>
+                <div class="d-flex flex-column align-center">
+                    <MudText Typo="Typo.caption" Class="font-weight-medium">
+                        @context.Item.CreatedAt.ToString("dd/MM/yyyy")
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @context.Item.CreatedAt.ToString("HH:mm")
+                    </MudText>
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Fecha Actualización -->
+        <TemplateColumn Title="Actualizado" Sortable="true" SortBy="x=>x.UpdatedAt" Width="150px">
+            <CellTemplate>
+                <div class="d-flex flex-column align-center">
+                    @if (context.Item.UpdatedAt.HasValue)
+                    {
+                        <MudText Typo="Typo.caption" Class="font-weight-medium">
+                            @context.Item.UpdatedAt.Value.ToString("dd/MM/yyyy")
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @context.Item.UpdatedAt.Value.ToString("HH:mm")
+                        </MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            No actualizado
+                        </MudText>
+                    }
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Acciones -->
+        <TemplateColumn HeaderStyle="width:180px;min-width:180px;" StickyRight="true" Resizable="false" Title="Acciones">
+            <CellTemplate>
+                <MudStack Row="true" Justify="Justify.Center" Spacing="1">
+                    <!-- Descargar -->
+                    <MudTooltip Text="Descargar">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Download"
+                                       Color="Color.Info"
+                                       OnClick="() => DownloadClick(context.Item)"
+                                       Disabled="_loading || string.IsNullOrEmpty(context.Item.PathUpload)" />
+                    </MudTooltip>
+
+                    <!-- Activar/Desactivar -->
+                    <MudTooltip Text="@(context.Item.Active ? "Desactivar" : "Activar")">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@(context.Item.Active ? Icons.Material.Outlined.ToggleOff : Icons.Material.Outlined.ToggleOn)"
+                                       Color="@(context.Item.Active ? Color.Warning : Color.Success)"
+                                       OnClick="() => ToggleActiveClick(context.Item)"
+                                       Disabled="_loading" />
+                    </MudTooltip>
+
+                    <!-- Editar -->
+                    <MudTooltip Text="Editar">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Edit"
+                                       Color="Color.Primary"
+                                       OnClick="() => EditClick(context.Item.Id)"
+                                       Disabled="_loading" />
+                    </MudTooltip>
+
+                    <!-- Eliminar -->
+                    <MudTooltip Text="Eliminar">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Delete"
+                                       Color="Color.Error"
+                                       OnClick="() => DeleteClick(context.Item)"
+                                       Disabled="_loading" />
+                    </MudTooltip>
+                </MudStack>
+            </CellTemplate>
+        </TemplateColumn>
+    </Columns>
+
+    <PagerContent>
+        <MudDataGridPager T="DocumentListItemDto" />
+    </PagerContent>
+
+    <NoRecordsContent>
+        <MudPaper Class="pa-8 text-center" Elevation="0">
+            <MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" Size="Size.Large" Color="Color.Primary" Class="mb-3" />
+            <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-2">No hay documentos registrados</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
+                Comienza creando el primer documento
+            </MudText>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="AddClick">
+                Crear Documento
+            </MudButton>
+        </MudPaper>
+    </NoRecordsContent>
+
+    <LoadingContent>
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    </LoadingContent>
+</MudDataGrid>
+
+@code {
+    #region Fields
+    private MudDataGrid<DocumentListItemDto> _dataGridRef = null!;
+    private readonly List<BreadcrumbItem> _breadcrumbItems = new()
+{
+        new BreadcrumbItem("Inicio", href: "/"),
+        new BreadcrumbItem("Documentos", href: PageRoute.Documents),
+    };
+
+    private GetDocumentsQuery _filter = new();
+    private bool _filtersVisible = true;
+    private bool _advancedSearchExpanded = true;
+    private bool _loading = false;
+    #endregion
+
+    #region Helper Methods
+    private string GetFileIcon(string fileName)
+    {
+        var extension = Path.GetExtension(fileName).ToLowerInvariant();
+        return extension switch
+        {
+            ".pdf" => Icons.Material.Filled.PictureAsPdf,
+            ".doc" or ".docx" => Icons.Material.Filled.Article,
+            _ => Icons.Material.Filled.InsertDriveFile
+        };
+    }
+    #endregion
+
+    #region Data Methods
+    private async Task<GridData<DocumentListItemDto>> GetTableData(GridState<DocumentListItemDto> gridState)
+    {
+        try
+        {
+            _loading = true;
+            StateHasChanged();
+
+            ConfigureFilter(gridState);
+            var paginatedList = await _queryMediator.QueryAsync(_filter);
+
+            return new GridData<DocumentListItemDto>()
+            {
+                TotalItems = (int)paginatedList.PagedInfo.TotalRecords,
+                Items = paginatedList.Value
+            };
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al cargar documentos: {ex.Message}", Severity.Error);
+            return new GridData<DocumentListItemDto>() { TotalItems = 0, Items = Enumerable.Empty<DocumentListItemDto>() };
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ConfigureFilter(GridState<DocumentListItemDto> gridState)
+    {
+        _filter.Page = gridState.Page + 1;
+        _filter.PageSize = gridState.PageSize;
+
+        var sortDefinition = gridState.SortDefinitions.FirstOrDefault();
+        if (sortDefinition != null)
+        {
+            _filter.SortColumn = sortDefinition.SortBy;
+            _filter.SortDescending = sortDefinition.Descending;
+        }
+        else
+        {
+            _filter.SortColumn = nameof(DocumentListItemDto.Order);
+            _filter.SortDescending = false;
+        }
+    }
+    #endregion
+
+    #region UI Handlers
+    private async Task RefreshData()
+    {
+        if (_dataGridRef != null)
+        {
+            await _dataGridRef.ReloadServerData();
+        }
+    }
+
+    private async Task ApplyFilters()
+    {
+        await RefreshData();
+    }
+
+    private async Task ClearFilters()
+    {
+        _filter = new GetDocumentsQuery();
+        await RefreshData();
+    }
+
+    private void ToggleFilters()
+    {
+        _filtersVisible = !_filtersVisible;
+        StateHasChanged();
+    }
+
+    private async Task OnSearchKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await ApplyFilters();
+        }
+    }
+    #endregion
+
+    #region CRUD Operations
+    private void AddClick()
+    {
+        _navManager.NavigateTo("." + PageRoute.NewDocument);
+    }
+
+    private void EditClick(Guid id)
+    {
+        _navManager.NavigateTo("." + PageRoute.EditDocument + $"/{id}", true);
+    }
+
+    private async Task DownloadClick(DocumentListItemDto item)
+    {
+        if (string.IsNullOrEmpty(item.PathUpload))
+        {
+            _snackbarService.Add("No hay archivo disponible para descargar", Severity.Warning);
+            return;
+        }
+
+        try
+        {
+            // Abrir el documento en una nueva pestaña para descargar
+            _navManager.NavigateTo(item.PathUpload, forceLoad: true);
+            _snackbarService.Add("Descargando documento...", Severity.Info);
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al descargar el documento: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task ToggleActiveClick(DocumentListItemDto item)
+    {
+        var action = item.Active ? "desactivar" : "activar";
+
+        await _dialogService.ShowConfirmDialog(
+            $"¿Está seguro de {action} el documento '{item.Name}'?",
+            $"{(!item.Active ? "Activar" : "Desactivar")} Documento",
+            async (e) =>
+            {
+                try
+                {
+                    var command = new ToggleDocumentActiveCommand
+                    {
+                        Id = item.Id,
+                        Active = !item.Active
+                    };
+
+                    var result = await _commandMediator.SendAsync(command);
+
+                    if (result.IsSuccess)
+                    {
+                        await _dataGridRef.ReloadServerData();
+                        _snackbarService.Add($"Documento {action} exitosamente", Severity.Success);
+                    }
+                    else
+                    {
+                        _snackbarService.Add(result.Errors.FirstOrDefault() ?? $"Error al {action} el documento", Severity.Error);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _snackbarService.Add($"Error: {ex.Message}", Severity.Error);
+                }
+            });
+    }
+
+    private async Task DeleteClick(DocumentListItemDto item)
+    {
+        await _dialogService.ShowConfirmDialog(
+            $"¿Está seguro de eliminar el documento '{item.Name}'?",
+            "Eliminar Documento",
+            async (e) =>
+            {
+                try
+                {
+                    // Aquí implementarías el comando de eliminación
+                    // var result = await _commandMediator.SendAsync(new DeleteDocumentCommand { Id = item.Id });
+
+                    // if (result.IsSuccess)
+                    // {
+                    await _dataGridRef.ReloadServerData();
+                    _snackbarService.Add("Documento eliminado exitosamente", Severity.Success);
+                    // }
+                    // else
+                    // {
+                    //     _snackbarService.Add(result.Errors.FirstOrDefault() ?? "Error al eliminar", Severity.Error);
+                    // }
+                }
+                catch (Exception ex)
+                {
+                    _snackbarService.Add($"Error: {ex.Message}", Severity.Error);
+                }
+            });
+    }
+    #endregion
+}

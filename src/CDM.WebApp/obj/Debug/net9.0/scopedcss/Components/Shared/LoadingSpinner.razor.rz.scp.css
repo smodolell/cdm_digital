@@ -1,0 +1,26 @@
+.loading-spinner[b-wchnkihm7j] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.spinner[b-wchnkihm7j] {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #007bff;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin-b-wchnkihm7j 1s linear infinite;
+}
+
+@keyframes spin-b-wchnkihm7j {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}

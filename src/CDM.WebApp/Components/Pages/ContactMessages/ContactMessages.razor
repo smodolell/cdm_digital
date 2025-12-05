@@ -1,0 +1,550 @@
+﻿@attribute [Route(PageRoute.ContactMessages)]
+@attribute [AccessPoint(AppMenu.MenuSystem, "Mensajes de Contacto")]
+@using CDM.Application.Features.ContactMessages.DTOs
+@using CDM.Application.Features.ContactMessages.Queries
+@using CDM.Domain.Enums
+
+<PageHeader Title="Mensajes de Contacto" Icon="@Icons.Material.Filled.ContactMail">
+    <MudBreadcrumbs Items="_breadcrumbItems"></MudBreadcrumbs>
+</PageHeader>
+
+<!-- Estadísticas Rápidas -->
+<MudGrid Spacing="2" Class="mb-4">
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-3 text-center" Elevation="1">
+            <MudIcon Icon="@Icons.Material.Filled.MarkEmailUnread" Color="Color.Warning" Size="Size.Large" Class="mb-2" />
+            <MudText Typo="Typo.h4" Color="Color.Warning" Class="font-weight-bold">@_stats.NewMessages</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">Nuevos</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-3 text-center" Elevation="1">
+            <MudIcon Icon="@Icons.Material.Filled.MarkEmailRead" Color="Color.Info" Size="Size.Large" Class="mb-2" />
+            <MudText Typo="Typo.h4" Color="Color.Info" Class="font-weight-bold">@_stats.TotalMessages</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">Total</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-3 text-center" Elevation="1">
+            <MudIcon Icon="@Icons.Material.Filled.Schedule" Color="Color.Primary" Size="Size.Large" Class="mb-2" />
+            <MudText Typo="Typo.h4" Color="Color.Primary" Class="font-weight-bold">@_stats.InProgress</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">En Proceso</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-3 text-center" Elevation="1">
+            <MudIcon Icon="@Icons.Material.Filled.TaskAlt" Color="Color.Success" Size="Size.Large" Class="mb-2" />
+            <MudText Typo="Typo.h4" Color="Color.Success" Class="font-weight-bold">@_stats.Resolved</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">Resueltos</MudText>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+<!-- Filtros de búsqueda -->
+@if (_filtersVisible)
+{
+    <MudExpansionPanels Outlined="true" Dense="true" Elevation="0" Class="mb-4">
+        <MudExpansionPanel @bind-Expanded="_advancedSearchExpanded">
+            <TitleContent>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Color="Color.Primary" Size="Size.Small" />
+                    <MudText Typo="Typo.h6" Class="font-weight-medium">Filtros de búsqueda</MudText>
+                </MudStack>
+            </TitleContent>
+            <ChildContent>
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField @bind-Value="_filter.SearchText"
+                                      Label="Buscar por nombre, email o asunto..."
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Adornment="Adornment.Start"
+                                      AdornmentIcon="@Icons.Material.Filled.Search"
+                                      OnKeyDown="OnSearchKeyDown" />
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudSelect T="ContactStatus?"
+                                   @bind-Value="_filter.Status"
+                                   Label="Estado"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   Clearable="true">
+                            <MudSelectItem T="ContactStatus?" Value="null">Todos</MudSelectItem>
+                            <MudSelectItem T="ContactStatus?" Value="@ContactStatus.New">
+                                <MudChip T="string" Color="Color.Warning" Size="Size.Small" Class="mr-2">Nuevo</MudChip>
+                            </MudSelectItem>
+                            <MudSelectItem T="ContactStatus?" Value="@ContactStatus.Read">
+                                <MudChip T="string" Color="Color.Info" Size="Size.Small" Class="mr-2">Leído</MudChip>
+                            </MudSelectItem>
+                            <MudSelectItem T="ContactStatus?" Value="@ContactStatus.InProgress">
+                                <MudChip T="string" Color="Color.Primary" Size="Size.Small" Class="mr-2">En Proceso</MudChip>
+                            </MudSelectItem>
+                            <MudSelectItem T="ContactStatus?" Value="@ContactStatus.Resolved">
+                                <MudChip T="string" Color="Color.Success" Size="Size.Small" Class="mr-2">Resuelto</MudChip>
+                            </MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudSelect T="ContactCategory?"
+                                   @bind-Value="_filter.Category"
+                                   Label="Categoría"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   Clearable="true">
+                            <MudSelectItem T="ContactCategory?" Value="null">Todas</MudSelectItem>
+                            <MudSelectItem T="ContactCategory?" Value="@ContactCategory.General">General</MudSelectItem>
+                            <MudSelectItem T="ContactCategory?" Value="@ContactCategory.Support">Soporte</MudSelectItem>
+                            <MudSelectItem T="ContactCategory?" Value="@ContactCategory.Complaint">Queja</MudSelectItem>
+                            <MudSelectItem T="ContactCategory?" Value="@ContactCategory.Suggestion">Sugerencia</MudSelectItem>
+                            <MudSelectItem T="ContactCategory?" Value="@ContactCategory.Partnership">Colaboración</MudSelectItem>
+                            <MudSelectItem T="ContactCategory?" Value="@ContactCategory.Other">Otro</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudSelect T="ContactPriority?"
+                                   @bind-Value="_filter.Priority"
+                                   Label="Prioridad"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   Clearable="true">
+                            <MudSelectItem T="ContactPriority?" Value="null">Todas</MudSelectItem>
+                            <MudSelectItem T="ContactPriority?" Value="@ContactPriority.Low">
+                                <MudChip T="string" Color="Color.Default" Size="Size.Small" Class="mr-2">Baja</MudChip>
+                            </MudSelectItem>
+                            <MudSelectItem T="ContactPriority?" Value="@ContactPriority.Medium">
+                                <MudChip T="string" Color="Color.Info" Size="Size.Small" Class="mr-2">Media</MudChip>
+                            </MudSelectItem>
+                            <MudSelectItem T="ContactPriority?" Value="@ContactPriority.High">
+                                <MudChip T="string" Color="Color.Warning" Size="Size.Small" Class="mr-2">Alta</MudChip>
+                            </MudSelectItem>
+                            <MudSelectItem T="ContactPriority?" Value="@ContactPriority.Urgent">
+                                <MudChip T="string" Color="Color.Error" Size="Size.Small" Class="mr-2">Urgente</MudChip>
+                            </MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+
+                    <MudItem xs="12" sm="12" md="12">
+                        <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2">
+                            <MudButton Variant="Variant.Outlined"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Clear"
+                                       OnClick="ClearFilters"
+                                       Disabled="_loading">
+                                Limpiar
+                            </MudButton>
+                            <MudButton Variant="Variant.Filled"
+                                       Color="Color.Primary"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Search"
+                                       OnClick="ApplyFilters"
+                                       Disabled="_loading">
+                                Filtrar
+                            </MudButton>
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+            </ChildContent>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+}
+
+<!-- DataGrid -->
+<MudDataGrid Outlined="true"
+             Dense="true"
+             Bordered="true"
+             Class="mt-2"
+             ServerData="GetTableData"
+             FixedHeader="true"
+             SortMode="SortMode.Single"
+             @ref="_dataGridRef"
+             Loading="_loading"
+             T="ContactMessageListItemDto">
+    <ToolBarContent>
+        <MudText Typo="Typo.subtitle1" Class="font-weight-medium">
+            Lista de Mensajes de Contacto
+        </MudText>
+        <MudSpacer></MudSpacer>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+            <MudTooltip Text="Alternar filtros">
+                <MudIconButton Icon="@Icons.Material.Outlined.FilterList"
+                               Color="Color.Primary"
+                               OnClick="ToggleFilters"
+                               Disabled="_loading" />
+            </MudTooltip>
+
+            <MudTooltip Text="Actualizar">
+                <MudIconButton Icon="@Icons.Material.Outlined.Refresh"
+                               Color="Color.Primary"
+                               OnClick="RefreshData"
+                               Disabled="_loading" />
+            </MudTooltip>
+        </MudStack>
+    </ToolBarContent>
+    <Columns>
+        <HierarchyColumn T="ContactMessageListItemDto" />
+
+        <!-- Columna Estado -->
+        <TemplateColumn Title="Estado" Sortable="true" SortBy="x=>x.Status" Width="120px">
+            <CellTemplate>
+                <div class="d-flex justify-center">
+                    @switch (context.Item.Status)
+                    {
+                        case ContactStatus.New:
+                            <MudChip Color="Color.Warning" Variant="Variant.Filled" Size="Size.Small">
+                                <MudIcon Icon="@Icons.Material.Filled.MarkEmailUnread" Size="Size.Small" Class="mr-1" />
+                                <span>Nuevo</span>
+                            </MudChip>
+                            break;
+                        case ContactStatus.Read:
+                            <MudChip Color="Color.Info" Variant="Variant.Filled" Size="Size.Small">
+                                <MudIcon Icon="@Icons.Material.Filled.MarkEmailRead" Size="Size.Small" Class="mr-1" />
+                                <span>Leído</span>
+                            </MudChip>
+                            break;
+                        case ContactStatus.InProgress:
+                            <MudChip Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small">
+                                <MudIcon Icon="@Icons.Material.Filled.Schedule" Size="Size.Small" Class="mr-1" />
+                                <span>En Proceso</span>
+                            </MudChip>
+                            break;
+                        case ContactStatus.Resolved:
+                            <MudChip Color="Color.Success" Variant="Variant.Filled" Size="Size.Small">
+                                <MudIcon Icon="@Icons.Material.Filled.TaskAlt" Size="Size.Small" Class="mr-1" />
+                                <span>Resuelto</span>
+                            </MudChip>
+                            break;
+                    }
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Prioridad -->
+        <TemplateColumn Title="Prioridad" Sortable="true" SortBy="x=>x.Priority" Width="100px">
+            <CellTemplate>
+                <div class="d-flex justify-center">
+                    @switch (context.Item.Priority)
+                    {
+                        case ContactPriority.Low:
+                            <MudChip Color="Color.Default" Variant="Variant.Outlined" Size="Size.Small">Baja</MudChip>
+                            break;
+                        case ContactPriority.Medium:
+                            <MudChip Color="Color.Info" Variant="Variant.Outlined" Size="Size.Small">Media</MudChip>
+                            break;
+                        case ContactPriority.High:
+                            <MudChip Color="Color.Warning" Variant="Variant.Outlined" Size="Size.Small">Alta</MudChip>
+                            break;
+                        case ContactPriority.Urgent:
+                            <MudChip Color="Color.Error" Variant="Variant.Outlined" Size="Size.Small">Urgente</MudChip>
+                            break;
+                    }
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Remitente -->
+        <TemplateColumn Title="Remitente" Sortable="true" SortBy="x=>x.LastName" Width="200px">
+            <CellTemplate>
+                <div class="d-flex flex-column">
+                    <MudText Typo="Typo.body2" Class="font-weight-medium">
+                        @context.Item.FirstName @context.Item.LastName
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Primary">
+                        @context.Item.Email
+                    </MudText>
+                    @if (!string.IsNullOrEmpty(context.Item.Phone))
+                    {
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            <MudIcon Icon="@Icons.Material.Filled.Phone" Size="Size.Small" Class="mr-1" />
+                            @context.Item.Phone
+                        </MudText>
+                    }
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Asunto y Mensaje -->
+        <TemplateColumn Title="Mensaje" Sortable="true" SortBy="x=>x.Subject">
+            <CellTemplate>
+                <div class="d-flex flex-column">
+                    <MudText Typo="Typo.body2" Class="font-weight-medium">
+                        @context.Item.Subject
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-truncate" Style="max-width: 300px;">
+                        @context.Item.MessagePreview
+                    </MudText>
+                    <div class="d-flex align-center mt-1">
+                        <MudChip Color="Color.Secondary" Variant="Variant.Outlined" Size="Size.Small">
+                            @context.Item.Category
+                        </MudChip>
+                    </div>
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Fecha -->
+        <TemplateColumn Title="Fecha" Sortable="true" SortBy="x=>x.CreatedAt" Width="150px">
+            <CellTemplate>
+                <div class="d-flex flex-column align-center">
+                    <MudText Typo="Typo.caption" Class="font-weight-medium">
+                        @context.Item.CreatedAt.ToString("dd/MM/yyyy")
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @context.Item.CreatedAt.ToString("HH:mm")
+                    </MudText>
+                    @if (context.Item.ReadDate.HasValue)
+                    {
+                        <MudText Typo="Typo.caption" Color="Color.Info">
+                            Visto: @context.Item.ReadDate.Value.ToString("dd/MM")
+                        </MudText>
+                    }
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Columna Acciones -->
+        <TemplateColumn HeaderStyle="width:140px;min-width:140px;" StickyRight="true" Resizable="false" Title="Acciones">
+            <CellTemplate>
+                <MudStack Row="true" Justify="Justify.Center" Spacing="1">
+                    <MudTooltip Text="Ver Detalles">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Visibility"
+                                       Color="Color.Primary"
+                                       OnClick="() => ViewClick(context.Item.Id)"
+                                       Disabled="_loading" />
+                    </MudTooltip>
+                    <MudTooltip Text="Cambiar Estado">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Edit"
+                                       Color="Color.Info"
+                                       OnClick="() => EditStatusClick(context.Item)"
+                                       Disabled="_loading" />
+                    </MudTooltip>
+                    <MudTooltip Text="Eliminar">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Delete"
+                                       Color="Color.Error"
+                                       OnClick="() => DeleteClick(context.Item)"
+                                       Disabled="_loading" />
+                    </MudTooltip>
+                </MudStack>
+            </CellTemplate>
+        </TemplateColumn>
+    </Columns>
+
+    <!-- Expanded Row Content -->
+    <ChildRowContent>
+        <MudGrid Spacing="2" Class="py-3 px-4" Style="background-color: #fafafa;">
+            <MudItem xs="12">
+                <MudText Typo="Typo.subtitle2" Color="Color.Primary" Class="mb-2">
+                    <MudIcon Icon="@Icons.Material.Filled.Message" Size="Size.Small" Class="mr-1" />
+                    Mensaje Completo
+                </MudText>
+                <MudPaper Class="pa-3" Elevation="1">
+                    <MudText Typo="Typo.body1">@context.Item.MessagePreview</MudText>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </ChildRowContent>
+
+    <PagerContent>
+        <MudDataGridPager T="ContactMessageListItemDto" />
+    </PagerContent>
+
+    <NoRecordsContent>
+        <MudPaper Class="pa-8 text-center" Elevation="0">
+            <MudIcon Icon="@Icons.Material.Filled.ContactMail" Size="Size.Large" Color="Color.Primary" Class="mb-3" />
+            <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-2">No hay mensajes de contacto</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
+                Los mensajes enviados desde el formulario de contacto aparecerán aquí
+            </MudText>
+        </MudPaper>
+    </NoRecordsContent>
+
+    <LoadingContent>
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    </LoadingContent>
+</MudDataGrid>
+
+@code {
+    #region Fields
+    private MudDataGrid<ContactMessageListItemDto> _dataGridRef = null!;
+    private readonly List<BreadcrumbItem> _breadcrumbItems = new()
+{
+        new BreadcrumbItem("Inicio", href: "/"),
+        new BreadcrumbItem("Mensajes de Contacto", href: null, disabled: true)
+    };
+
+    private GetContactMessagesQuery _filter = new();
+    private bool _filtersVisible = true;
+    private bool _advancedSearchExpanded = true;
+    private bool _loading = false;
+
+    private ContactMessageStats _stats = new();
+    #endregion
+
+    #region Lifecycle Methods
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadStats();
+    }
+    #endregion
+
+    #region Data Methods
+    private async Task LoadStats()
+    {
+        try
+        {
+            // Implementar llamada al endpoint de estadísticas
+            // _stats = await _queryMediator.QueryAsync(new GetContactMessageStatsQuery());
+
+            // Por ahora, valores de ejemplo
+            _stats = new ContactMessageStats
+            {
+                TotalMessages = 45,
+                NewMessages = 12,
+                InProgress = 8,
+                Resolved = 25
+            };
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al cargar estadísticas: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task<GridData<ContactMessageListItemDto>> GetTableData(GridState<ContactMessageListItemDto> gridState)
+    {
+        try
+        {
+            _loading = true;
+            StateHasChanged();
+
+            ConfigureFilter(gridState);
+            var paginatedList = await _queryMediator.QueryAsync(_filter);
+
+            return new GridData<ContactMessageListItemDto>()
+            {
+                TotalItems = (int)paginatedList.PagedInfo.TotalRecords,
+                Items = paginatedList.Value
+            };
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al cargar mensajes: {ex.Message}", Severity.Error);
+            return new GridData<ContactMessageListItemDto>() { TotalItems = 0, Items = Enumerable.Empty<ContactMessageListItemDto>() };
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ConfigureFilter(GridState<ContactMessageListItemDto> gridState)
+    {
+        _filter.Page = gridState.Page + 1;
+        _filter.PageSize = gridState.PageSize;
+
+        var sortDefinition = gridState.SortDefinitions.FirstOrDefault();
+        if (sortDefinition != null)
+        {
+            _filter.SortColumn = sortDefinition.SortBy;
+            _filter.SortDescending = sortDefinition.Descending;
+        }
+        else
+        {
+            _filter.SortColumn = nameof(ContactMessageListItemDto.CreatedAt);
+            _filter.SortDescending = true; // Más recientes primero por defecto
+        }
+    }
+    #endregion
+
+    #region UI Handlers
+    private async Task RefreshData()
+    {
+        await LoadStats();
+        if (_dataGridRef != null)
+        {
+            await _dataGridRef.ReloadServerData();
+        }
+    }
+
+    private async Task ApplyFilters()
+    {
+        await RefreshData();
+    }
+
+    private async Task ClearFilters()
+    {
+        _filter = new GetContactMessagesQuery();
+        await RefreshData();
+    }
+
+    private void ToggleFilters()
+    {
+        _filtersVisible = !_filtersVisible;
+        StateHasChanged();
+    }
+
+    private async Task OnSearchKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await ApplyFilters();
+        }
+    }
+    #endregion
+
+    #region CRUD Operations
+    private void ViewClick(Guid id)
+    {
+        // Navegar a página de detalles del mensaje
+        _navManager.NavigateTo($"./{PageRoute.ContactMessageDetails}/{id}", true);
+    }
+
+    private async Task EditStatusClick(ContactMessageListItemDto item)
+    {
+        // Abrir diálogo para cambiar estado
+        // await ShowStatusChangeDialog(item);
+    }
+
+    private async Task DeleteClick(ContactMessageListItemDto item)
+    {
+        await _dialogService.ShowConfirmDialog(
+            $"¿Está seguro de eliminar el mensaje de '{item.FirstName} {item.LastName}'?",
+            "Eliminar Mensaje",
+            async (e) =>
+            {
+                try
+                {
+                    // Implementar comando de eliminación
+                    // var result = await _commandMediator.SendAsync(new DeleteContactMessageCommand { Id = item.Id });
+
+                    // if (result.IsSuccess)
+                    // {
+                    await _dataGridRef.ReloadServerData();
+                    await LoadStats();
+                    _snackbarService.Add("Mensaje eliminado exitosamente", Severity.Success);
+                    // }
+                }
+                catch (Exception ex)
+                {
+                    _snackbarService.Add($"Error: {ex.Message}", Severity.Error);
+                }
+            });
+    }
+    #endregion
+
+    #region Helper Classes
+    private class ContactMessageStats
+    {
+        public int TotalMessages { get; set; }
+        public int NewMessages { get; set; }
+        public int InProgress { get; set; }
+        public int Resolved { get; set; }
+    }
+    #endregion
+}

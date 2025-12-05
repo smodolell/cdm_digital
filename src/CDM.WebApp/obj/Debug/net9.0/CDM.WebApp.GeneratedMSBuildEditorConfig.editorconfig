@@ -1,0 +1,308 @@
+is_global = true
+build_property.MudDebugAnalyzer = 
+build_property.MudAllowedAttributePattern = 
+build_property.MudAllowedAttributeList = 
+build_property.TargetFramework = net9.0
+build_property.TargetFramework = net9.0
+build_property.TargetPlatformMinVersion = 
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = CDM.WebApp
+build_property.RootNamespace = CDM.WebApp
+build_property.ProjectDir = F:\Yggdrasil_Services\CDM_Digital\src\CDM.WebApp\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 9.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = F:\Yggdrasil_Services\CDM_Digital\src\CDM.WebApp
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 9.0
+build_property.EnableCodeStyleSeverity = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/App.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/AuthorizedLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcQXV0aG9yaXplZExheW91dC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/Culture/CultureIcon.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcQ3VsdHVyZVxDdWx0dXJlSWNvbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/EmptyLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcRW1wdHlMYXlvdXQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/NavMenus/LogoutButton.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTmF2TWVudXNcTG9nb3V0QnV0dG9uLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/NavMenus/NavItemMenu.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTmF2TWVudXNcTmF2SXRlbU1lbnUucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/NavMenus/NavMenu.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTmF2TWVudXNcTmF2TWVudS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/NavMenus/NavOpenButton.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTmF2TWVudXNcTmF2T3BlbkJ1dHRvbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/Themes/DarkToggleButton.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcVGhlbWVzXERhcmtUb2dnbGVCdXR0b24ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/Themes/PrimaryChangeButton.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcVGhlbWVzXFByaW1hcnlDaGFuZ2VCdXR0b24ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/Themes/ProvidersAggregate.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcVGhlbWVzXFByb3ZpZGVyc0FnZ3JlZ2F0ZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/UserAvatar/Dialogs/Com/BasicInfoConfig.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcVXNlckF2YXRhclxEaWFsb2dzXENvbVxCYXNpY0luZm9Db25maWcucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/UserAvatar/Dialogs/ProfileSetting.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcVXNlckF2YXRhclxEaWFsb2dzXFByb2ZpbGVTZXR0aW5nLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/UserAvatar/UserMenuAvatar.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcVXNlckF2YXRhclxVc2VyTWVudUF2YXRhci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Authorities/Authorities.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBdXRob3JpdGllc1xBdXRob3JpdGllcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Authorities/EditAuthority.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBdXRob3JpdGllc1xFZGl0QXV0aG9yaXR5LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Authorities/NewAuthority.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBdXRob3JpdGllc1xOZXdBdXRob3JpdHkucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/ContactMessages/ContactMessages.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb250YWN0TWVzc2FnZXNcQ29udGFjdE1lc3NhZ2VzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Councilors/Councilors.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb3VuY2lsb3JzXENvdW5jaWxvcnMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Councilors/EditCouncilor.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb3VuY2lsb3JzXEVkaXRDb3VuY2lsb3IucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Councilors/NewCouncilor.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb3VuY2lsb3JzXE5ld0NvdW5jaWxvci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Counter.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb3VudGVyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Documents/Documents.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEb2N1bWVudHNcRG9jdW1lbnRzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Documents/EditDocument.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEb2N1bWVudHNcRWRpdERvY3VtZW50LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Documents/NewDocument.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEb2N1bWVudHNcTmV3RG9jdW1lbnQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Error.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFcnJvci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Home.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xIb21lLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/News/AddNews.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xOZXdzXEFkZE5ld3MucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/News/DetailNews.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xOZXdzXERldGFpbE5ld3MucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/News/EditNews.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xOZXdzXEVkaXROZXdzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/News/News.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xOZXdzXE5ld3MucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/PoliticalBlocs/EditPoliticalBloc.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQb2xpdGljYWxCbG9jc1xFZGl0UG9saXRpY2FsQmxvYy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/PoliticalBlocs/NewPoliticalBloc.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQb2xpdGljYWxCbG9jc1xOZXdQb2xpdGljYWxCbG9jLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/PoliticalBlocs/PoliticalBlocs.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQb2xpdGljYWxCbG9jc1xQb2xpdGljYWxCbG9jcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Public.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQdWJsaWMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Roles/Components/CreateRoleDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSb2xlc1xDb21wb25lbnRzXENyZWF0ZVJvbGVEaWFsb2cucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Roles/DetailRole.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSb2xlc1xEZXRhaWxSb2xlLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Roles/Roles.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSb2xlc1xSb2xlcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Settings/Com/ConfirmUpdateRsa.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTZXR0aW5nc1xDb21cQ29uZmlybVVwZGF0ZVJzYS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Settings/Com/EmailCom.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTZXR0aW5nc1xDb21cRW1haWxDb20ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Settings/Com/FacebookCom.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTZXR0aW5nc1xDb21cRmFjZWJvb2tDb20ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Settings/Com/InstagramCom.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTZXR0aW5nc1xDb21cSW5zdGFncmFtQ29tLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Settings/Com/JwtCom.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTZXR0aW5nc1xDb21cSnd0Q29tLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Settings/Com/TwitterCom.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTZXR0aW5nc1xDb21cVHdpdHRlckNvbS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Settings/Com/YouTubeCom.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTZXR0aW5nc1xDb21cWW91VHViZUNvbS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Settings/Settings.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTZXR0aW5nc1xTZXR0aW5ncy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Users/Com/CreateUserDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xVc2Vyc1xDb21cQ3JlYXRlVXNlckRpYWxvZy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Users/DetailUser.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xVc2Vyc1xEZXRhaWxVc2VyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Users/EditUser.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xVc2Vyc1xFZGl0VXNlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Users/Users.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xVc2Vyc1xVc2Vycy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Weather.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xXZWF0aGVyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Routes.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xSb3V0ZXMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/AuthRedirect.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcQXV0aFJlZGlyZWN0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/Breadcrumbs/Breadcrumbs.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcQnJlYWRjcnVtYnNcQnJlYWRjcnVtYnMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/Dialogs/CommonDeleteDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcRGlhbG9nc1xDb21tb25EZWxldGVEaWFsb2cucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/Dialogs/ConfirmDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcRGlhbG9nc1xDb25maXJtRGlhbG9nLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/Forms/FormSection.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcRm9ybXNcRm9ybVNlY3Rpb24ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/Forms/MarkdownViewer.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcRm9ybXNcTWFya2Rvd25WaWV3ZXIucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/Forms/MudEnumSelect.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcRm9ybXNcTXVkRW51bVNlbGVjdC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/Forms/MudLoadingButton.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcRm9ybXNcTXVkTG9hZGluZ0J1dHRvbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/Forms/MudMarkdownEditor.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcRm9ybXNcTXVkTWFya2Rvd25FZGl0b3IucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/Forms/ReadOnlyField.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcRm9ybXNcUmVhZE9ubHlGaWVsZC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/PageHeader.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcUGFnZUhlYWRlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/RedirectToLogin.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcUmVkaXJlY3RUb0xvZ2luLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xfSW1wb3J0cy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Layout/MainLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTWFpbkxheW91dC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-rkuydz47oz
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Pages/Account/Login.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBY2NvdW50XExvZ2luLnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-9qqtmjr5e2
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/LoadingSpinner.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcTG9hZGluZ1NwaW5uZXIucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-wchnkihm7j
+
+[F:/Yggdrasil_Services/CDM_Digital/src/CDM.WebApp/Components/Shared/NotFoundPage.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcTm90Rm91bmRQYWdlLnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-y3took2veh

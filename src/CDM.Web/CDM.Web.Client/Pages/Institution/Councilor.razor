@@ -1,0 +1,325 @@
+﻿@attribute [Route(PageRoute.Councilor)]
+@page "/concejales"
+@using CDM.Web.Client.Services
+@using CDM.Web.Client.Services.DTOs
+@inject IApiClientService ApiClientService
+@inject NavigationManager Navigation
+
+<PageTitle>Concejales</PageTitle>
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 text-primary mb-1">
+                        <i class="fas fa-landmark me-2"></i>Concejales Municipales
+                    </h1>
+                    <p class="text-muted mb-0">Conozca a los concejales que representan a la comunidad</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <!-- Buscador -->
+                    <div class="input-group" style="max-width: 300px;">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text"
+                               class="form-control border-start-0"
+                               placeholder="Buscar concejales..."
+                               @bind="searchText"
+                               @bind:event="oninput"
+                               @onkeypress="HandleSearchKeyPress" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading)
+    {
+        <div class="row">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="text-muted mt-2">Cargando concejales...</p>
+            </div>
+        </div>
+    }
+
+    <!-- Councilors Grid -->
+    @if (!isLoading && councilors?.Any() == true)
+    {
+        <div class="row g-4">
+            @foreach (var councilor in councilors)
+            {
+                <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                    <div class="card councilor-card h-100 border-0 shadow-sm">
+                        <!-- Photo Section -->
+                        <div class="position-relative">
+                            @if (!string.IsNullOrEmpty(councilor.ProfilePictureBase64))
+                            {
+                               
+                                <img src="@councilor.ProfilePictureBase64"
+                                     class="card-img-top authority-photo"
+                                     alt="@councilor.FullName"
+                                     style="height: 280px; object-fit: cover;" />
+                            }
+                            else
+                            {
+                                <div class="card-img-top d-flex align-items-center justify-content-center bg-light councilor-photo"
+                                     style="height: 280px;">
+                                    <i class="fas fa-user-tie fa-4x text-secondary"></i>
+                                </div>
+                            }
+
+                            <!-- Political Bloc Badge -->
+                            @if (!string.IsNullOrEmpty(councilor.PoliticalBloc))
+                            {
+                                <div class="position-absolute top-0 end-0 m-2">
+                                    <span class="badge bg-primary bg-opacity-90 text-white px-2 py-1">
+                                        @councilor.PoliticalBloc
+                                    </span>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="card-body d-flex flex-column">
+                            <!-- Name and Commission -->
+                            <h5 class="card-title text-dark mb-2">
+                                @councilor.FullName
+                            </h5>
+
+                            @if (!string.IsNullOrEmpty(councilor.Commission))
+                            {
+                                <h6 class="card-subtitle mb-3 text-success">
+                                    <i class="fas fa-users me-1"></i>@councilor.Commission
+                                </h6>
+                            }
+
+                            <!-- Contact Information -->
+                            <div class="mt-auto">
+                                <div class="row g-2 mb-3">
+                                    @if (!string.IsNullOrEmpty(councilor.Phone))
+                                    {
+                                        <div class="col-12">
+                                            <small class="text-muted">
+                                                <Icon Name="IconName.Phone" Size="IconSize.x2" />
+                                                <a href="tel:@councilor.Phone" class="text-decoration-none text-dark">@councilor.Phone</a>
+                                            </small>
+                                        </div>
+                                    }
+
+                                    @if (!string.IsNullOrEmpty(councilor.WhatsApp))
+                                    {
+                                        <div class="col-12">
+                                            <small class="text-muted">
+                                                <Icon Name="IconName.Whatsapp" Size="IconSize.x2" />
+
+                                                <a href="https://wa.me/@councilor.WhatsApp" target="_blank" class="text-decoration-none text-dark">@councilor.WhatsApp</a>
+                                            </small>
+                                        </div>
+                                    }
+                                </div>
+
+                                <!-- Social Media -->
+                                @if (HasSocialMedia(councilor))
+                                {
+                                    <div class="border-top pt-3">
+                                        <div class="d-flex justify-content-center gap-3">
+                                            @if (!string.IsNullOrEmpty(councilor.Facebook))
+                                            {
+                                                <a href="@councilor.Facebook" target="_blank" class="text-primary text-decoration-none">
+                                                    <Icon Name="IconName.Facebook" Size="IconSize.x2" />
+                                                </a>
+                                            }
+
+                                            @if (!string.IsNullOrEmpty(councilor.Instagram))
+                                            {
+                                                <a href="@councilor.Instagram" target="_blank" class="text-danger text-decoration-none">
+                                                    <Icon Name="IconName.Instagram" Size="IconSize.x2" />
+                                                </a>
+                                            }
+
+                                            @if (!string.IsNullOrEmpty(councilor.TwitterX))
+                                            {
+                                                <a href="@councilor.TwitterX" target="_blank" class="text-dark text-decoration-none">
+                                                    <i class="fab fa-twitter fa-lg"></i>
+                                                    <Icon Name="IconName.TwitterX" Size="IconSize.x2" />
+                                                </a>
+                                            }
+                                            <Icon Name="IconName.Twitter" Size="IconSize.x2" />
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (pagedResult?.PagedInfo?.TotalPages > 1)
+        {
+            <div class="row mt-5">
+                <div class="col-12">
+                    <nav aria-label="Pagination de concejales">
+                        <ul class="pagination justify-content-center">
+                            <!-- Previous Page -->
+                            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                                <button class="page-link" @onclick="(() => ChangePage(currentPage - 1))" aria-label="Página anterior">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                            </li>
+
+                            <!-- Page Numbers -->
+                            @for (int i = 1; i <= pagedResult.PagedInfo.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == currentPage ? "active" : "")">
+                                    <button class="page-link" @onclick="(() => ChangePage(i))">@i</button>
+                                </li>
+                            }
+
+                            <!-- Next Page -->
+                            <li class="page-item @(currentPage >= pagedResult.PagedInfo.TotalPages ? "disabled" : "")">
+                                <button class="page-link" @onclick="(() => ChangePage(currentPage + 1))" aria-label="Página siguiente">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </li>
+                        </ul>
+                    </nav>
+
+                    <!-- Page Info -->
+                    <div class="text-center text-muted mt-2">
+                        Mostrando @((currentPage - 1) * pageSize + 1)-@(Math.Min(currentPage * pageSize, pagedResult.PagedInfo.TotalRecords))
+                        de @pagedResult.PagedInfo.TotalRecords concejales
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    <!-- Empty State -->
+    @if (!isLoading && (councilors == null || !councilors.Any()))
+    {
+        <div class="row">
+            <div class="col-12 text-center py-5">
+                <div class="empty-state">
+                    <i class="fas fa-landmark fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No se encontraron concejales</h4>
+                    <p class="text-muted mb-4">
+                        @(string.IsNullOrEmpty(searchText)
+                            ? "No hay concejales registrados en este momento."
+                            : $"No se encontraron concejales que coincidan con '{searchText}'")
+                    </p>
+                    @if (!string.IsNullOrEmpty(searchText))
+                    {
+                        <button class="btn btn-outline-primary" @onclick="ClearSearch">
+                            <i class="fas fa-times me-2"></i>Limpiar búsqueda
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<CouncilorDto>? councilors;
+    private PagedResult<List<CouncilorDto>>? pagedResult;
+    private bool isLoading = true;
+    private string searchText = string.Empty;
+    private int currentPage = 1;
+    private int pageSize = 12;
+    private CancellationTokenSource? searchCancellationTokenSource;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCouncilors();
+    }
+
+    private async Task LoadCouncilors()
+    {
+        try
+        {
+            isLoading = true;
+            StateHasChanged();
+
+            pagedResult = await ApiClientService.GetCouncilorsAsync(currentPage, pageSize, searchText);
+            councilors = pagedResult?.Value;
+        }
+        catch (Exception ex)
+        {
+            // En una aplicación real, aquí mostrarías un mensaje de error al usuario
+            Console.WriteLine($"Error loading councilors: {ex.Message}");
+            councilors = new List<CouncilorDto>();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleSearch()
+    {
+        // Cancel previous search if any
+        searchCancellationTokenSource?.Cancel();
+        searchCancellationTokenSource = new CancellationTokenSource();
+
+        await Task.Delay(500, searchCancellationTokenSource.Token); // Debounce
+        currentPage = 1; // Reset to first page when searching
+        await LoadCouncilors();
+    }
+
+    private async Task HandleSearchKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await HandleSearch();
+        }
+    }
+
+    private async Task ChangePage(int page)
+    {
+        if (page < 1 || page > (pagedResult?.PagedInfo?.TotalPages ?? 1))
+            return;
+
+        currentPage = page;
+        await LoadCouncilors();
+
+        // Scroll to top
+        //await JSRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
+    }
+
+    private async Task ClearSearch()
+    {
+        searchText = string.Empty;
+        currentPage = 1;
+        await LoadCouncilors();
+    }
+
+    private bool HasSocialMedia(CouncilorDto councilor)
+    {
+        return !string.IsNullOrEmpty(councilor.Facebook) ||
+               !string.IsNullOrEmpty(councilor.Instagram) ||
+               !string.IsNullOrEmpty(councilor.TwitterX);
+    }
+
+    // Debounced search when typing
+    private async Task OnSearchInput(ChangeEventArgs e)
+    {
+        searchText = e.Value?.ToString() ?? string.Empty;
+        await HandleSearch();
+    }
+
+    public void Dispose()
+    {
+        searchCancellationTokenSource?.Cancel();
+        searchCancellationTokenSource?.Dispose();
+    }
+}

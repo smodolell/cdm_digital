@@ -1,0 +1,17 @@
+wwwroot\app.css
+wwwroot\app.js
+wwwroot\favicon.ico
+wwwroot\images\logo-cdm-footer.jpg
+wwwroot\images\logo-cdm-footer.png
+wwwroot\images\logo.png
+wwwroot\images\persona01.jpg
+wwwroot\images\persona02.jpg
+wwwroot\images\persona03.jpg
+wwwroot\images\slide-01.png
+wwwroot\images\slide-02.png
+wwwroot\images\slide-03.png
+wwwroot\images\vice_1.jpg
+wwwroot\images\vice_2.jpg
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Web\CDM.Web\wwwroot\app.css
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Web\CDM.Web\wwwroot\app.js
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Web\CDM.Web\wwwroot\favicon.ico

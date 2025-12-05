@@ -1,0 +1,284 @@
+﻿@attribute [Route(PageRoute.NewDocument)]
+@attribute [AccessPoint(AppMenu.MenuMembers, "Nuevo Documento", AccessPointType.Page)]
+@using CDM.Application.Features.Documents.Commands
+@using CDM.Domain.Enums
+@inject ISnackbar _snackbarService
+@inject NavigationManager _navManager
+
+<PageHeader Title="Nuevo Documento" Icon="@AppMenu.MenuDocumentsIcon">
+    <MudBreadcrumbs Items="_breadcrumbItems"></MudBreadcrumbs>
+</PageHeader>
+
+<MudPaper Class="pa-6 ma-4" Elevation="2">
+    <EditForm Model="_model" OnValidSubmit="HandleValidSubmit">
+        <FluentValidationValidator @ref="_fluentValidationValidator" />
+
+        <MudGrid Spacing="4">
+
+            <MudItem xs="12" md="4" Class="d-flex justify-center">
+                <MudCard Class="pa-4" Elevation="0">
+                    <MudCardContent Class="d-flex flex-column align-center">
+                        <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-4">
+                            Documento
+                        </MudText>
+
+                        <!-- Icono del documento -->
+                        <MudPaper Height="150px"
+                                  Width="120px"
+                                  Class="d-flex align-center justify-center mb-3"
+                                  Elevation="2">
+                            <MudIcon Icon="@GetDocumentIcon()"
+                                     Size="Size.Large"
+                                     Color="Color.Primary" />
+                        </MudPaper>
+
+                        <MudTooltip Text="Haz clic para subir un documento">
+                            <MudFileUpload T="IBrowserFile"
+                                           Accept=".pdf,.doc,.docx"
+                                           FilesChanged="OnDocumentChanged"
+                                           Hidden
+                                           @ref="_fileUploadRef">
+                                <ActivatorContent>
+                                    <MudButton Variant="Variant.Outlined"
+                                               Color="Color.Primary"
+                                               StartIcon="@Icons.Material.Filled.FileUpload"
+                                               Size="Size.Small">
+                                        @(_documentFile != null ? "Cambiar Documento" : "Seleccionar Documento")
+                                    </MudButton>
+                                </ActivatorContent>
+                            </MudFileUpload>
+                        </MudTooltip>
+
+                        @if (_documentFile != null)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Success" Class="mt-2 text-center">
+                                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" />
+                                @_documentFile.Name<br />
+                                <MudText Typo="Typo.caption" Color="Color.Default">
+                                    Tamaño: @((_documentFile.Size / 1024f).ToString("0.0")) KB
+                                </MudText>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    @GetFileTypeText()
+                                </MudText>
+                            </MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-2 text-center">
+                                Formatos: PDF, DOC, DOCX<br />
+                                Máx: 10MB
+                            </MudText>
+                        }
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            <MudItem xs="12" md="8">
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField @bind-Value="_model.Name"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Label="Nombre del Documento"
+                                      For="@(() => _model.Name)"
+                                      Disabled="_isSubmitting"
+                                      Required="true"
+                                      HelperText="Ingrese el nombre del documento"
+                                      AdornmentIcon="@Icons.Material.Filled.Description">
+                        </MudTextField>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudEnumSelect T="DocumentType"
+                                       @bind-Value="_model.DocumentType"
+                                       Margin="Margin.Dense"
+                                       Label="Tipo de Documento"
+                                       Clearable="true"
+                                       Variant="Variant.Outlined"
+                                       Disabled="_isSubmitting" />
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField @bind-Value="_model.Order"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Label="Orden de Visualización"
+                                      For="@(() => _model.Order)"
+                                      Disabled="_isSubmitting"
+                                      HelperText="Número menor = aparece primero"
+                                      AdornmentIcon="@Icons.Material.Filled.Sort"
+                                      InputType="InputType.Number">
+                        </MudTextField>
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudStack Justify="Justify.FlexStart" Spacing="2">
+                            <MudText Typo="Typo.body1">Estado:</MudText>
+                            <MudSwitch @bind-Value="_model.Active"
+                                       Label="@(_model.Active ? "Activo" : "Inactivo")"
+                                       Color="Color.Secondary" />
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+          
+            </MudItem>
+
+          
+
+            <MudItem xs="12" Class="mt-6">
+                <MudPaper Class="pa-3" Elevation="0" Style="background-color: var(--mud-palette-grey-lighten-5);">
+                    <MudStack Justify="Justify.FlexEnd" Spacing="3" Row="true">
+                        <MudButton Variant="Variant.Outlined"
+                                   Color="Color.Secondary"
+                                   OnClick="NavigateToDocuments"
+                                   Disabled="_isSubmitting"
+                                   StartIcon="@Icons.Material.Filled.ArrowBack"
+                                   Size="Size.Large">
+                            Cancelar
+                        </MudButton>
+                        <MudButton Variant="Variant.Filled"
+                                   Color="Color.Primary"
+                                   ButtonType="ButtonType.Submit"
+                                   Disabled="_isSubmitting"
+                                   StartIcon="@Icons.Material.Filled.Save"
+                                   EndIcon="@(_isSubmitting ? Icons.Material.Filled.HourglassEmpty : null)"
+                                   Size="Size.Large">
+                            @(_isSubmitting ? "Creando..." : "Crear Documento")
+                        </MudButton>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </EditForm>
+</MudPaper>
+
+@code {
+    #region Breadcrumbs
+    private readonly List<BreadcrumbItem> _breadcrumbItems = new()
+{
+        new BreadcrumbItem("Inicio", href: "/"),
+        new BreadcrumbItem("Documentos", href: PageRoute.Documents),
+        new BreadcrumbItem("Nuevo Documento", href: null, disabled: true)
+    };
+    #endregion
+
+    #region Fields
+    private CreateDocumentCommand _model = new();
+    private FluentValidationValidator? _fluentValidationValidator;
+    private MudFileUpload<IBrowserFile>? _fileUploadRef;
+    private bool _isSubmitting = false;
+    private IBrowserFile? _documentFile;
+    #endregion
+
+    #region Event Handlers
+    private async Task HandleValidSubmit()
+    {
+        if (_isSubmitting) return;
+
+        if (!await ValidateFormAsync())
+            return;
+
+        await CreateDocumentAsync();
+    }
+
+    private async Task<bool> ValidateFormAsync()
+    {
+        if (_fluentValidationValidator == null)
+            return true;
+
+        var isValid = await _fluentValidationValidator.ValidateAsync(options =>
+        {
+            options.IncludeAllRuleSets();
+        });
+
+        if (!isValid)
+        {
+            _snackbarService.Add("Por favor, corrige los errores del formulario", Severity.Warning);
+            return false;
+        }
+
+        // Validar que se haya seleccionado un documento
+        if (_documentFile == null)
+        {
+            _snackbarService.Add("Debe seleccionar un documento", Severity.Warning);
+            return false;
+        }
+
+        return true;
+    }
+
+    private void OnDocumentChanged(IBrowserFile file)
+    {
+        _documentFile = file;
+        _model.Document = file;
+        StateHasChanged();
+    }
+
+    private string GetDocumentIcon()
+    {
+        if (_documentFile == null)
+            return Icons.Material.Filled.InsertDriveFile;
+
+        var extension = Path.GetExtension(_documentFile.Name).ToLowerInvariant();
+        return extension switch
+        {
+            ".pdf" => Icons.Material.Filled.PictureAsPdf,
+            ".doc" or ".docx" => Icons.Material.Filled.Article,
+            _ => Icons.Material.Filled.InsertDriveFile
+        };
+    }
+
+    private string GetFileTypeText()
+    {
+        if (_documentFile == null)
+            return string.Empty;
+
+        var extension = Path.GetExtension(_documentFile.Name).ToLowerInvariant();
+        return extension switch
+        {
+            ".pdf" => "Documento PDF",
+            ".doc" => "Documento Word",
+            ".docx" => "Documento Word",
+            _ => "Documento"
+        };
+    }
+    #endregion
+
+    #region CRUD Operations
+    private async Task CreateDocumentAsync()
+    {
+        _isSubmitting = true;
+        StateHasChanged();
+
+        try
+        {
+            var result = await _commandMediator.SendAsync(_model);
+
+            if (result.IsSuccess)
+            {
+                _snackbarService.Add("Documento creado exitosamente", Severity.Success);
+                await Task.Delay(800);
+                NavigateToDocuments();
+            }
+            else
+            {
+                var errorMessage = result.Errors?.FirstOrDefault() ?? "Error al crear el documento";
+                _snackbarService.Add($"❌ {errorMessage}", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error inesperado: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+
+    private void NavigateToDocuments()
+    {
+        _navManager.NavigateTo(PageRoute.Documents);
+    }
+    #endregion
+}

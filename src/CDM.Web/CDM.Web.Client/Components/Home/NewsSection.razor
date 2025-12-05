@@ -1,0 +1,231 @@
+﻿@using CDM.Web.Client.Services.DTOs;
+@using CDM.Web.Client.Services;
+@inject INewsService NewsService
+@inject NavigationManager Navigation
+
+<section class="py-4">
+    <div class="container">
+        <div class="news-section">
+            <!-- Título de la sección -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title">Últimas Noticias</h2>
+                <button @onclick="NavigateToAllNews" class="btn btn-outline-primary">
+                    Ver Todas las Noticias
+                </button>
+            </div>
+
+            <!-- Estado de carga -->
+            @if (isLoading)
+            {
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                    <p class="mt-2">Cargando noticias...</p>
+                </div>
+            }
+            else if (news == null || !news.Any())
+            {
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle me-2"></i>
+                    No hay noticias disponibles en este momento.
+                </div>
+            }
+            else
+            {
+                <div class="row g-4">
+                    @foreach (var item in news)
+                    {
+                        <div class="col-md-4">
+                            <div class="card news-card h-100">
+                                <!-- Badge de estado y fecha -->
+                                <div class="card-header bg-transparent border-0 pb-0">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <span class="badge @GetStateBadgeClass(item.State)">@GetStateDisplayName(item.State)</span>
+                                        <small class="text-muted">@item.PublishedDate.ToString("dd/MM/yyyy")</small>
+                                    </div>
+                                </div>
+
+                                <!-- Contenido de la noticia -->
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title">@item.Title</h5>
+                                    <p class="card-text text-muted flex-grow-1">
+                                        @if (item.Summary.Length > 120)
+                                        {
+                                            @item.Summary.Substring(0, 120)@:...
+                                        }
+                                        else
+                                        {
+                                            @item.Summary
+                                        }
+                                    </p>
+                                    <div class="mt-auto">
+                                        <button @onclick="() => ViewNewsDetails(item)"
+                                                class="btn btn-primary btn-sm">
+                                            Leer más
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Navegación para cargar más noticias -->
+                <div class="text-center mt-4">
+                    @if (hasMoreNews)
+                    {
+                        <button @onclick="LoadNextNews" class="btn btn-primary me-2">
+                            <i class="bi bi-chevron-down me-1"></i>
+                            Ver Siguientes 3 Noticias
+                        </button>
+                    }
+
+                    <button @onclick="NavigateToAllNews" class="btn btn-outline-primary">
+                        <i class="bi bi-list me-1"></i>
+                        Ver Todas las Noticias
+                    </button>
+                </div>
+            }
+        </div>
+
+        <!-- Modal para ver detalles de noticia -->
+        @if (selectedNews != null)
+        {
+            <div class="modal fade show" style="display: block; background-color: rgba(0,0,0,0.5)" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">@selectedNews.Title</h5>
+                            <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <strong>Fecha de publicación:</strong> @selectedNews.PublishedDate.ToString("dd/MM/yyyy HH:mm")
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Estado:</strong> <span class="badge @GetStateBadgeClass(selectedNews.State)">@GetStateDisplayName(selectedNews.State)</span>
+                                </div>
+                            </div>
+                            <div class="news-content">
+                                @((MarkupString)selectedNews.Content)
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" @onclick="CloseModal">Cerrar</button>
+                            <button type="button" class="btn btn-primary" @onclick="NavigateToAllNews">Ver Todas las Noticias</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+
+</section>
+
+@code {
+    private List<NewsListItemDto>? news = new();
+    private bool isLoading = false;
+    private NewsListItemDto? selectedNews = null;
+    private bool hasMoreNews = true;
+
+    // Parámetros de paginación
+    private int currentPage = 1;
+    private const int PageSize = 3; // Siempre mostramos 3 noticias
+    private long totalNewsCount = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadNewsAsync();
+    }
+
+    private async Task LoadNewsAsync()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            var result = await NewsService.GetNewsAsync(
+                page: currentPage,
+                pageSize: PageSize,
+                sortColumn: "PublishedDate",
+                sortDescending: true, // Más recientes primero
+                state: NewsState.Published // Solo noticias publicadas
+            );
+
+            if (result != null && result.Value != null)
+            {
+                if (currentPage == 1)
+                {
+                    news = result.Value;
+                }
+                else
+                {
+                    news?.AddRange(result.Value);
+                }
+
+                totalNewsCount = result.PagedInfo.TotalRecords;
+                hasMoreNews = news?.Count < totalNewsCount;
+            }
+        }
+        catch (Exception ex)
+        {
+            // Aquí podrías mostrar un mensaje de error al usuario
+            Console.WriteLine($"Error loading news: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadNextNews()
+    {
+        currentPage++;
+        await LoadNewsAsync();
+    }
+
+    private void ViewNewsDetails(NewsListItemDto newsItem)
+    {
+        selectedNews = newsItem;
+        StateHasChanged();
+    }
+
+    private void CloseModal()
+    {
+        selectedNews = null;
+        StateHasChanged();
+    }
+
+    private void NavigateToAllNews()
+    {
+        Navigation.NavigateTo("." + PageRoute.News);
+    }
+
+    private string GetStateBadgeClass(NewsState state)
+    {
+        return state switch
+        {
+            NewsState.Draft => "bg-warning",
+            NewsState.Published => "bg-success",
+            NewsState.Filed => "bg-secondary",
+            _ => "bg-light text-dark"
+        };
+    }
+
+    private string GetStateDisplayName(NewsState state)
+    {
+        return state switch
+        {
+            NewsState.Draft => "Borrador",
+            NewsState.Published => "Publicado",
+            NewsState.Filed => "Archivado",
+            _ => state.ToString()
+        };
+    }
+}
+

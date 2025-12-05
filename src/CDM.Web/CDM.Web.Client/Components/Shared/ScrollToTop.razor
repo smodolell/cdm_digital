@@ -1,0 +1,86 @@
+﻿@inject IJSRuntime JSRuntime
+
+
+<Button Class="scroll-to-top" id="scrollToTopBtn"  @onclick="ScrollToTopClick">
+    <Icon Name="IconName.ChevronUp"></Icon>
+</Button>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Task.Delay(100); // Pequeño delay para asegurar que el DOM está listo
+            await SetupScrollListener();
+        }
+    }
+
+    private async Task SetupScrollListener()
+    {
+        var script = @"
+            console.log('Setting up scroll listener...');
+            const btn = document.getElementById('scrollToTopBtn');
+            
+            if (btn) {
+                console.log('Scroll button found, initializing...');
+                
+                // Configurar estilo inicial
+                btn.style.opacity = '0';
+                btn.style.visibility = 'hidden';
+                btn.style.transform = 'translateY(20px)';
+                
+                // Configurar evento de scroll
+                window.addEventListener('scroll', function() {
+                    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+                    
+                    if (scrollY > 300) {
+                        btn.style.opacity = '1';
+                        btn.style.visibility = 'visible';
+                        btn.style.transform = 'translateY(0)';
+                    } else {
+                        btn.style.opacity = '0';
+                        btn.style.visibility = 'hidden';
+                        btn.style.transform = 'translateY(20px)';
+                    }
+                });
+                
+                console.log('Scroll listener setup complete');
+            } else {
+                console.log('Scroll button not found, will retry...');
+                // Reintentar después de 500ms
+                setTimeout(function() {
+                    const retryBtn = document.getElementById('scrollToTopBtn');
+                    if (retryBtn) {
+                        retryBtn.style.opacity = '0';
+                        retryBtn.style.visibility = 'hidden';
+                        retryBtn.style.transform = 'translateY(20px)';
+                        
+                        window.addEventListener('scroll', function() {
+                            const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+                            
+                            if (scrollY > 300) {
+                                retryBtn.style.opacity = '1';
+                                retryBtn.style.visibility = 'visible';
+                                retryBtn.style.transform = 'translateY(0)';
+                            } else {
+                                retryBtn.style.opacity = '0';
+                                retryBtn.style.visibility = 'hidden';
+                                retryBtn.style.transform = 'translateY(20px)';
+                            }
+                        });
+                        
+                        console.log('Scroll button initialized on retry');
+                    }
+                }, 500);
+            }
+        ";
+
+        await JSRuntime.InvokeVoidAsync("eval", script);
+    }
+
+    private async Task ScrollToTopClick()
+    {
+        await JSRuntime.InvokeVoidAsync("eval",
+            "window.scrollTo({top: 0, behavior: 'smooth'})");
+    }
+}

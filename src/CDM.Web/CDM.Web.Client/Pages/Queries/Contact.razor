@@ -1,0 +1,242 @@
+﻿@attribute [Route(PageRoute.Contact)]
+@rendermode InteractiveAuto
+@using CDM.Web.Client.Services
+@using CDM.Web.Client.Services.DTOs
+
+@inject IApiClientService ApiClient
+@*@inject ISnackbar Snackbar*@
+@inject NavigationManager Navigation
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold text-primary mb-3">
+                    <i class="bi bi-envelope-paper me-2"></i>Contáctenos
+                </h1>
+                <p class="lead text-muted">
+                    Estamos aquí para ayudarle. Complete el formulario y nos pondremos en contacto a la brevedad.
+                </p>
+            </div>
+
+            <!-- Formulario -->
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-4 p-md-5">
+                    <EditForm Model="_model" OnValidSubmit="HandleValidSubmit">
+                        <DataAnnotationsValidator />
+
+                        <div class="row">
+                            <!-- Nombre -->
+                            <div class="col-md-6 mb-3">
+                                <label for="firstName" class="form-label fw-semibold">
+                                    Nombre <span class="text-danger">*</span>
+                                </label>
+                                <InputText @bind-Value="_model.FirstName"
+                                           id="firstName"
+                                           class="form-control form-control-lg"
+                                           placeholder="Ingrese su nombre" />
+                                <ValidationMessage For="@(() => _model.FirstName)" class="text-danger small" />
+                            </div>
+
+                            <!-- Apellido -->
+                            <div class="col-md-6 mb-3">
+                                <label for="lastName" class="form-label fw-semibold">
+                                    Apellido <span class="text-danger">*</span>
+                                </label>
+                                <InputText @bind-Value="_model.LastName"
+                                           id="lastName"
+                                           class="form-control form-control-lg"
+                                           placeholder="Ingrese su apellido" />
+                                <ValidationMessage For="@(() => _model.LastName)" class="text-danger small" />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Email -->
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label fw-semibold">
+                                    Email <span class="text-danger">*</span>
+                                </label>
+                                <InputText @bind-Value="_model.Email"
+                                           id="email"
+                                           class="form-control form-control-lg"
+                                           placeholder="ejemplo@correo.com" />
+                                <ValidationMessage For="@(() => _model.Email)" class="text-danger small" />
+                            </div>
+
+                            <!-- Teléfono -->
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label fw-semibold">Teléfono</label>
+                                <InputText @bind-Value="_model.Phone"
+                                           id="phone"
+                                           class="form-control form-control-lg"
+                                           placeholder="+1 (555) 123-4567" />
+                                <ValidationMessage For="@(() => _model.Phone)" class="text-danger small" />
+                            </div>
+                        </div>
+
+                        <!-- Categoría -->
+                        <div class="mb-3">
+                            <label for="category" class="form-label fw-semibold">
+                                Categoría <span class="text-danger">*</span>
+                            </label>
+                            <InputSelect @bind-Value="_model.Category" class="form-select form-select-lg">
+                                <option value="">Seleccione una categoría</option>
+                                <option value="@ContactCategory.General">Consulta General</option>
+                                <option value="@ContactCategory.Complaint">Queja o Reclamo</option>
+                                <option value="@ContactCategory.Suggestion">Sugerencia</option>
+                                <option value="@ContactCategory.Partnership">Colaboración</option>
+                                <option value="@ContactCategory.Other">Otro</option>
+                            </InputSelect>
+                            <ValidationMessage For="@(() => _model.Category)" class="text-danger small" />
+                        </div>
+
+                        <!-- Asunto -->
+                        <div class="mb-3">
+                            <label for="subject" class="form-label fw-semibold">
+                                Asunto <span class="text-danger">*</span>
+                            </label>
+                            <InputText @bind-Value="_model.Subject"
+                                       id="subject"
+                                       class="form-control form-control-lg"
+                                       placeholder="Breve descripción de su consulta" />
+                            <ValidationMessage For="@(() => _model.Subject)" class="text-danger small" />
+                        </div>
+
+                        <!-- Mensaje -->
+                        <div class="mb-4">
+                            <label for="message" class="form-label fw-semibold">
+                                Mensaje <span class="text-danger">*</span>
+                            </label>
+                            <InputTextArea @bind-Value="_model.Message"
+                                           id="message"
+                                           class="form-control"
+                                           rows="6"
+                                           placeholder="Describa su consulta en detalle..."></InputTextArea>
+                            <div class="form-text">
+                                Mínimo 10 caracteres. Actual: @_model.Message.Length
+                            </div>
+                            <ValidationMessage For="@(() => _model.Message)" class="text-danger small" />
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="button"
+                                    class="btn btn-outline-secondary btn-lg px-4"
+                                    onclick="NavigateToHome">
+                                <i class="bi bi-arrow-left me-2"></i>Cancelar
+                            </button>
+                            <button type="submit"
+                                    class="btn btn-primary btn-lg px-4"
+                                    disabled="@_isSubmitting">
+                                @if (_isSubmitting)
+                                {
+                                    <span>
+                                        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                        Enviando...
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>
+                                        <i class="bi bi-send me-2"></i>Enviar Mensaje
+                                    </span>
+                                }
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+
+            <!-- Información de contacto adicional -->
+            <div class="row mt-5">
+                <div class="col-md-4 text-center mb-3">
+                    <div class="p-3">
+                        <i class="bi bi-geo-alt fs-1 text-primary mb-3"></i>
+                        <h5>Dirección</h5>
+                        <p class="text-muted mb-0">Av. Principal #123</p>
+                        <p class="text-muted">Ciudad, País</p>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center mb-3">
+                    <div class="p-3">
+                        <i class="bi bi-telephone fs-1 text-primary mb-3"></i>
+                        <h5>Teléfono</h5>
+                        <p class="text-muted mb-0">+1 (234) 567-8900</p>
+                        <p class="text-muted">Lunes a Viernes 8am-5pm</p>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center mb-3">
+                    <div class="p-3">
+                        <i class="bi bi-envelope fs-1 text-primary mb-3"></i>
+                        <h5>Email</h5>
+                        <p class="text-muted mb-0">info@municipalidad.com</p>
+                        <p class="text-muted">Respuesta en 24h</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+private CreateContactMessageRequest _model = new();
+    private bool _isSubmitting = false;
+    [Inject] ModalService ModalService { get; set; } = default!;
+
+    private async Task HandleValidSubmit()
+    {
+        _isSubmitting = true;
+        StateHasChanged();
+
+        try
+        {
+            var result = await ApiClient.CreateContactMessageAsync(_model);
+
+            if (result?.IsSuccess == true)
+            {
+                await ShowModal(ModalType.Success, "Mensaje enviado exitosamente", " Nos pondremos en contacto pronto.");
+
+                // Resetear formulario
+                _model = new CreateContactMessageRequest();
+
+                // Opcional: Redirigir a home después de 2 segundos
+                await Task.Delay(2000);
+                Navigation.NavigateTo("/");
+            }
+            else
+            {
+                var errorMessage = result?.Errors?.FirstOrDefault() ?? "Error al enviar el mensaje. Por favor, intente nuevamente.";
+                await ShowModal(ModalType.Danger, "Error", errorMessage);
+            }
+        }
+        catch (Exception ex)
+        {
+            await ShowModal(ModalType.Danger, "Error", $"❌ Error de conexión: {ex.Message}");
+        }
+        finally
+        {
+            _isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+
+    private void NavigateToHome()
+    {
+        Navigation.NavigateTo("/");
+    }
+    private async Task ShowModal(ModalType modalType, string title, string message)
+    {
+        var modalOption = new ModalOption
+        {
+            Title = title,
+            Message = message,
+            Type = modalType,
+            IsVerticallyCentered = true
+        };
+
+        await ModalService.ShowAsync(modalOption);
+
+    }
+}

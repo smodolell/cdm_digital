@@ -1,0 +1,592 @@
+﻿@attribute [Route(PageRoute.EditAuthority + "/{AuthorityId:guid}")]
+@attribute [AccessPoint(AppMenu.MenuMembers, "Editar Autoridad", AccessPointType.Page)]
+@using CDM.Application.Features.People.Commands
+@using CDM.Application.Features.People.DTOs
+@using CDM.Application.Features.People.Queries
+@inject ISelectListService _selectListService
+
+<PageHeader Title="Editar Autoridad" Icon="@AppMenu.MenuMembersIcon">
+    <MudBreadcrumbs Items="_breadcrumbItems"></MudBreadcrumbs>
+</PageHeader>
+
+@if (_isLoading)
+{
+    <MudPaper Class="pa-8 ma-4 d-flex justify-center align-center" Elevation="2" Style="height: 400px;">
+        <MudStack Spacing="3" AlignItems="AlignItems.Center">
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
+            <MudText Typo="Typo.h6" Color="Color.Primary">Cargando autoridad...</MudText>
+        </MudStack>
+    </MudPaper>
+}
+else if (_authority == null)
+{
+    <MudPaper Class="pa-8 ma-4 d-flex justify-center align-center" Elevation="2" Style="height: 400px;">
+        <MudStack Spacing="3" AlignItems="AlignItems.Center">
+            <MudIcon Icon="@Icons.Material.Filled.Error" Size="Size.Large" Color="Color.Error" />
+            <MudText Typo="Typo.h6" Color="Color.Error">Autoridad no encontrada</MudText>
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.ArrowBack"
+                       OnClick="NavigateToAuthorities">
+                Volver a la lista
+            </MudButton>
+        </MudStack>
+    </MudPaper>
+}
+else
+{
+    <MudPaper Class="pa-6 ma-4" Elevation="2">
+        <EditForm Model="_model" OnValidSubmit="HandleValidSubmit">
+            <FluentValidationValidator @ref="_fluentValidationValidator" />
+
+            <MudGrid Spacing="4">
+
+                <!-- SECCIÓN FOTO DE PERFIL -->
+                <MudItem xs="12" md="4" Class="d-flex justify-center">
+                    <MudCard Class="pa-4" Elevation="0">
+                        <MudCardContent Class="d-flex flex-column align-center">
+                            <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-4">
+                                Foto de Perfil
+                            </MudText>
+
+                            <!-- Preview de la Foto -->
+                            @if (_photoPreviewUrl != null)
+                            {
+                                <MudImage Src="@_photoPreviewUrl"
+                                          Width="200"
+                                          Height="250"
+                                          Class="mb-3 elevation-3"
+                                          Style="object-fit: cover; border: 2px solid var(--mud-palette-primary); border-radius: 8px;" />
+                            }
+                            else if (!string.IsNullOrEmpty(_authority.ProfilePicture))
+                            {
+                                <MudImage Src="@_authority.ProfilePicture"
+                                          Width="200"
+                                          Height="250"
+                                          Class="mb-3 elevation-3"
+                                          Style="object-fit: cover; border: 2px solid var(--mud-palette-primary); border-radius: 8px;" />
+                            }
+                            else
+                            {
+                                <MudPaper Width="200px"
+                                          Height="250px"
+                                          Class="mb-3 d-flex align-center justify-center elevation-1"
+                                          Style="border: 2px dashed var(--mud-palette-primary-lighten); border-radius: 8px;">
+                                    <MudIcon Icon="@Icons.Material.Filled.Person"
+                                             Size="Size.Large"
+                                             Color="Color.Primary" />
+                                </MudPaper>
+                            }
+
+                            <!-- Upload Button -->
+                            <MudTooltip Text="Haz clic para subir una foto">
+                                <MudFileUpload T="IBrowserFile"
+                                               Accept=".jpg, .jpeg, .png, .webp"
+                                               FilesChanged="OnPhotoChanged"
+                                               Hidden
+                                               @ref="_fileUploadRef">
+                                    <ActivatorContent>
+                                        <MudButton Variant="Variant.Outlined"
+                                                   Color="Color.Primary"
+                                                   StartIcon="@Icons.Material.Filled.FileUpload"
+                                                   Size="Size.Small">
+                                            @(_photoFile != null ? "Cambiar Foto" : "Seleccionar Foto")
+                                        </MudButton>
+                                    </ActivatorContent>
+                                </MudFileUpload>
+                            </MudTooltip>
+
+                            @if (_photoFile != null)
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Success" Class="mt-2">
+                                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" />
+                                    @_photoFile.Name
+                                </MudText>
+                            }
+                            else if (!string.IsNullOrEmpty(_authority.ProfilePicture))
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Info" Class="mt-2">
+                                    <MudIcon Icon="@Icons.Material.Filled.Photo" Size="Size.Small" />
+                                    Foto actual cargada
+                                </MudText>
+                            }
+                            else
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-2 text-center">
+                                    Formatos: JPG, PNG, WEBP<br />
+                                    Recomendado: 400x500px<br />
+                                    Máx: 10MB
+                                </MudText>
+                            }
+
+                            <!-- Eliminar foto existente -->
+                            @if (!string.IsNullOrEmpty(_authority.ProfilePicture) && _photoFile == null)
+                            {
+                                <MudButton Variant="Variant.Text"
+                                           Color="Color.Error"
+                                           Size="Size.Small"
+                                           StartIcon="@Icons.Material.Filled.Delete"
+                                           OnClick="RemoveExistingPhoto"
+                                           Class="mt-2">
+                                    Eliminar Foto
+                                </MudButton>
+                            }
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+
+                <!-- SECCIÓN INFORMACIÓN PERSONAL -->
+                <MudItem xs="12" md="8">
+                    <MudGrid Spacing="3">
+
+                        <!-- Información Básica -->
+                        <MudItem xs="12">
+                            <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-3">
+                                <MudIcon Icon="@Icons.Material.Filled.Person" Class="mr-2" />
+                                Información Personal
+                            </MudText>
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="_model.FirstName"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          Label="Nombre"
+                                          For="@(() => _model.FirstName)"
+                                          Disabled="_isSubmitting"
+                                          Required="true"
+                                          HelperText="Ingrese el nombre de la autoridad"
+                                          AdornmentIcon="@Icons.Material.Filled.Person">
+                            </MudTextField>
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="_model.LastName"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          Label="Apellido"
+                                          For="@(() => _model.LastName)"
+                                          Disabled="_isSubmitting"
+                                          Required="true"
+                                          HelperText="Ingrese el apellido de la autoridad"
+                                          AdornmentIcon="@Icons.Material.Filled.Person">
+                            </MudTextField>
+                        </MudItem>
+
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="_model.Position"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          Label="Cargo"
+                                          For="@(() => _model.Position)"
+                                          Disabled="_isSubmitting"
+                                          Required="true"
+                                          HelperText="Ej: Intendente, Secretario, Director, etc."
+                                          AdornmentIcon="@Icons.Material.Filled.Work">
+                            </MudTextField>
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6">
+                            <MudSelect T="int?"
+                                       @bind-Value="_model.PoliticalBlocId"
+                                       Label="Bloque Político"
+                                       Variant="Variant.Outlined"
+                                       Margin="Margin.Dense"
+                                       Disabled="_isSubmitting || _loadingBlocs"
+                                       HelperText="Seleccione el bloque político (opcional)"
+                                       AdornmentIcon="@Icons.Material.Filled.Group">
+                                @if (_politicalBlocs != null)
+                                {
+                                    <MudSelectItem T="int?" Value="null">Sin bloque político</MudSelectItem>
+                                    @foreach (var bloc in _politicalBlocs)
+                                    {
+                                        <MudSelectItem T="int?" Value="@Convert.ToInt32(bloc.Value)">@bloc.Text</MudSelectItem>
+                                    }
+                                }
+                                else
+                                {
+                                    <MudSelectItem T="int?" Value="null">Cargando...</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="_model.Order"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          Label="Orden de Visualización"
+                                          For="@(() => _model.Order)"
+                                          Disabled="_isSubmitting"
+                                          HelperText="Número menor = aparece primero"
+                                          AdornmentIcon="@Icons.Material.Filled.Sort">
+                            </MudTextField>
+                        </MudItem>
+
+                        <!-- Estado -->
+                        <MudItem xs="12" sm="6" Class="d-flex align-center">
+                            <MudPaper Class="pa-3 flex-grow-1" Elevation="1">
+                                <div class="d-flex justify-space-between align-center">
+                                    <div>
+                                        <MudText Typo="Typo.body1" Class="mb-1">Estado</MudText>
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                            @(_model.Active ? "Activo" : "Inactivo")
+                                        </MudText>
+                                    </div>
+                                    <MudSwitch @bind-Value="_model.Active"
+                                               Color="Color.Primary"
+                                               Label="@(_model.Active ? "Activo" : "Inactivo")" />
+                                </div>
+                            </MudPaper>
+                        </MudItem>
+
+                        <!-- Información de auditoría -->
+                        <MudItem xs="12">
+                            <MudExpansionPanel Text="Información de Auditoría" Icon="@Icons.Material.Filled.Info">
+                                <MudGrid Spacing="2">
+                                    <MudItem xs="12" sm="6">
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">Creado:</MudText>
+                                        <MudText Typo="Typo.body2">@_authority.CreatedAt.ToString("dd/MM/yyyy HH:mm")</MudText>
+                                    </MudItem>
+                                    <MudItem xs="12" sm="6">
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">Última actualización:</MudText>
+                                        <MudText Typo="Typo.body2">
+                                            @(_authority.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? "No actualizado")
+                                        </MudText>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudExpansionPanel>
+                        </MudItem>
+
+                    </MudGrid>
+                </MudItem>
+
+                <!-- SECCIÓN CONTACTO -->
+                <MudItem xs="12">
+                    <MudExpansionPanel Text="Información de Contacto"
+                                       Icon="@Icons.Material.Filled.ContactPhone"
+                                       Expanded="true">
+                        <MudGrid Spacing="3">
+                            <MudItem xs="12" sm="6">
+                                <MudTextField @bind-Value="_model.Phone"
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              Label="Teléfono"
+                                              For="@(() => _model.Phone)"
+                                              Disabled="_isSubmitting"
+                                              HelperText="Número de teléfono de contacto"
+                                              AdornmentIcon="@Icons.Material.Filled.Phone">
+                                </MudTextField>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6">
+                                <MudTextField @bind-Value="_model.WhatsApp"
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              Label="WhatsApp"
+                                              For="@(() => _model.WhatsApp)"
+                                              Disabled="_isSubmitting"
+                                              HelperText="Número de WhatsApp"
+                                              AdornmentIcon="@Icons.Custom.Brands.WhatsApp">
+                                </MudTextField>
+                            </MudItem>
+                        </MudGrid>
+                    </MudExpansionPanel>
+                </MudItem>
+
+                <!-- SECCIÓN REDES SOCIALES -->
+                <MudItem xs="12">
+                    <MudExpansionPanel Text="Redes Sociales"
+                                       Icon="@Icons.Material.Filled.Share"
+                                       Expanded="true">
+                        <MudGrid Spacing="3">
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudTextField @bind-Value="_model.Facebook"
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              Label="Facebook"
+                                              For="@(() => _model.Facebook)"
+                                              Disabled="_isSubmitting"
+                                              HelperText="URL de Facebook"
+                                              AdornmentIcon="@Icons.Custom.Brands.Facebook">
+                                </MudTextField>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudTextField @bind-Value="_model.Instagram"
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              Label="Instagram"
+                                              For="@(() => _model.Instagram)"
+                                              Disabled="_isSubmitting"
+                                              HelperText="URL de Instagram"
+                                              AdornmentIcon="@Icons.Custom.Brands.Instagram">
+                                </MudTextField>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudTextField @bind-Value="_model.TwitterX"
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              Label="X (Twitter)"
+                                              For="@(() => _model.TwitterX)"
+                                              Disabled="_isSubmitting"
+                                              HelperText="URL de X/Twitter"
+                                              AdornmentIcon="@Icons.Custom.Brands.Twitter">
+                                </MudTextField>
+                            </MudItem>
+                        </MudGrid>
+                    </MudExpansionPanel>
+                </MudItem>
+
+                <!-- Botones de Acción -->
+                <MudItem xs="12" Class="mt-6">
+                    <MudPaper Class="pa-3" Elevation="0" Style="background-color: var(--mud-palette-grey-lighten-5);">
+                        <MudStack Justify="Justify.FlexEnd" Spacing="3" Row="true">
+                            <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Secondary"
+                                       OnClick="NavigateToAuthorities"
+                                       Disabled="_isSubmitting"
+                                       StartIcon="@Icons.Material.Filled.ArrowBack"
+                                       Size="Size.Large">
+                                Cancelar
+                            </MudButton>
+                            <MudButton Variant="Variant.Filled"
+                                       Color="Color.Primary"
+                                       ButtonType="ButtonType.Submit"
+                                       Disabled="_isSubmitting"
+                                       StartIcon="@Icons.Material.Filled.Save"
+                                       EndIcon="@(_isSubmitting ? Icons.Material.Filled.HourglassEmpty : null)"
+                                       Size="Size.Large">
+                                @(_isSubmitting ? "Actualizando..." : "Actualizar Autoridad")
+                            </MudButton>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </MudPaper>
+}
+
+@code {
+    #region Fields
+    [Parameter] public Guid AuthorityId { get; set; } 
+
+    private UpdateAuthorityCommand _model = new();
+    private AuthorityDto? _authority;
+    private FluentValidationValidator? _fluentValidationValidator;
+    private MudFileUpload<IBrowserFile>? _fileUploadRef;
+    private bool _isLoading = true;
+    private bool _isSubmitting = false;
+    private bool _loadingBlocs = true;
+    private IBrowserFile? _photoFile;
+    private string? _photoPreviewUrl;
+    private List<SelectListItemDto>? _politicalBlocs;
+    private bool _removeExistingPhoto = false;
+    #endregion
+
+    #region Breadcrumbs
+    private readonly List<BreadcrumbItem> _breadcrumbItems = new()
+{
+        new BreadcrumbItem("Inicio", href: "/"),
+        new BreadcrumbItem("Autoridades", href: PageRoute.Authorities),
+        new BreadcrumbItem("Editar Autoridad", href: null, disabled: true)
+    };
+    #endregion
+
+    #region Lifecycle Methods
+    protected override async Task OnInitializedAsync()
+    {
+        if (_authority == null)
+        {
+            await LoadAuthority();
+            await LoadPoliticalBlocs();
+        }
+        else
+        {
+            _isLoading = false;
+            _snackbarService.Add("ID de autoridad inválido", Severity.Error);
+        }
+    }
+    #endregion
+
+    #region Data Loading
+    private async Task LoadAuthority()
+    {
+        try
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            var query = new GetAuthorityByIdQuery { AuthorityId = AuthorityId };
+            var result = await _queryMediator.QueryAsync(query);
+
+            if (result.IsSuccess && result.Value != null)
+            {
+                _authority = result.Value;
+                MapToModel(_authority);
+            }
+            else
+            {
+                _snackbarService.Add("No se pudo cargar la autoridad", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al cargar la autoridad: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadPoliticalBlocs()
+    {
+        try
+        {
+            _loadingBlocs = true;
+            StateHasChanged();
+
+            if (_politicalBlocs == null)
+            {
+                _politicalBlocs = await _selectListService.PoliticalBlocs();
+            }
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al cargar bloques políticos: {ex.Message}", Severity.Error);
+            _politicalBlocs = new List<SelectListItemDto>();
+        }
+        finally
+        {
+            _loadingBlocs = false;
+            StateHasChanged();
+        }
+    }
+
+    private void MapToModel(AuthorityDto authority)
+    {
+        _model.Id = authority.Id;
+        _model.FirstName = authority.FirstName;
+        _model.LastName = authority.LastName;
+        _model.Position = authority.Position;
+        _model.PoliticalBlocId = authority.PoliticalBlocId;
+        _model.Facebook = authority.Facebook ?? "";
+        _model.Instagram = authority.Instagram ?? "";
+        _model.TwitterX = authority.TwitterX ?? "";
+        _model.Phone = authority.Phone ?? "";
+        _model.WhatsApp = authority.WhatsApp ?? "";
+        _model.Order = authority.Order;
+        _model.Active = authority.Active;
+    }
+    #endregion
+
+    #region Event Handlers
+    private async Task HandleValidSubmit()
+    {
+        if (_isSubmitting) return;
+
+        if (!await ValidateFormAsync())
+            return;
+
+        await UpdateAuthorityAsync();
+    }
+
+    private async Task<bool> ValidateFormAsync()
+    {
+        if (_fluentValidationValidator == null)
+            return true;
+
+        var isValid = await _fluentValidationValidator.ValidateAsync(options =>
+        {
+            options.IncludeAllRuleSets();
+        });
+
+        if (!isValid)
+        {
+            _snackbarService.Add("Por favor, corrige los errores del formulario", Severity.Warning);
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task OnPhotoChanged(IBrowserFile file)
+    {
+        _photoFile = file;
+        _removeExistingPhoto = false; // Si se sube nueva foto, no eliminar la existente
+
+        // Generar preview
+        await GeneratePhotoPreview(file);
+        StateHasChanged();
+    }
+
+    private async Task GeneratePhotoPreview(IBrowserFile file)
+    {
+        try
+        {
+            var buffer = new byte[file.Size];
+            await using var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
+            await stream.ReadAsync(buffer);
+            _photoPreviewUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(buffer)}";
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al generar vista previa: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private void RemoveExistingPhoto()
+    {
+        _removeExistingPhoto = true;
+        _photoFile = null;
+        _photoPreviewUrl = null;
+        StateHasChanged();
+        _snackbarService.Add("Foto marcada para eliminar", Severity.Info);
+    }
+    #endregion
+
+    #region CRUD Operations
+    private async Task UpdateAuthorityAsync()
+    {
+        _isSubmitting = true;
+        StateHasChanged();
+
+        try
+        {
+            // Asignar el archivo de foto al modelo si existe
+            _model.ProfilePicture = _photoFile;
+            //_model.RemoveProfilePicture = _removeExistingPhoto;
+
+            var result = await _commandMediator.SendAsync(_model);
+
+            if (result.IsSuccess)
+            {
+                _snackbarService.Add("Autoridad actualizada exitosamente", Severity.Success);
+                await Task.Delay(800);
+                NavigateToAuthorities();
+            }
+            else
+            {
+                var errorMessage = result.Errors?.FirstOrDefault() ?? "Error al actualizar la autoridad";
+                _snackbarService.Add($"❌ {errorMessage}", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error inesperado: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+
+    private void NavigateToAuthorities()
+    {
+        _navManager.NavigateTo(PageRoute.Authorities);
+    }
+    #endregion
+}

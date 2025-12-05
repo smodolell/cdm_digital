@@ -1,0 +1,4 @@
+wwwroot\appsettings.Development.json
+wwwroot\appsettings.json
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Web\CDM.Web.Client\wwwroot\appsettings.Development.json
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Web\CDM.Web.Client\wwwroot\appsettings.json

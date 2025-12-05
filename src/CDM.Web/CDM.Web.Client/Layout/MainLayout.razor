@@ -1,0 +1,27 @@
+﻿@inherits LayoutComponentBase
+@using CDM.Web.Client.Components.Shared
+<BlazorBootstrapLayout StickyHeader="true" FooterSectionCssClass="site-footer d-flex flex-column min-vh-100">
+    <HeaderSection>
+        <NavMenu></NavMenu>
+    </HeaderSection>
+    <ContentSection>
+        <div class="container-fluid mt-3">
+            @Body
+        </div>
+
+    </ContentSection>
+    <FooterSection>
+        <Footer></Footer>
+    </FooterSection>
+
+</BlazorBootstrapLayout>
+<ScrollToTop />
+@code {
+
+}
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

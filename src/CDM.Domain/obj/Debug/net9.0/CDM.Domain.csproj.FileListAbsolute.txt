@@ -1,0 +1,12 @@
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\bin\Debug\net9.0\CDM.Domain.deps.json
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\bin\Debug\net9.0\CDM.Domain.dll
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\bin\Debug\net9.0\CDM.Domain.pdb
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\obj\Debug\net9.0\CDM.Domain.csproj.AssemblyReference.cache
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\obj\Debug\net9.0\CDM.Domain.GeneratedMSBuildEditorConfig.editorconfig
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\obj\Debug\net9.0\CDM.Domain.AssemblyInfoInputs.cache
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\obj\Debug\net9.0\CDM.Domain.AssemblyInfo.cs
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\obj\Debug\net9.0\CDM.Domain.csproj.CoreCompileInputs.cache
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\obj\Debug\net9.0\CDM.Domain.dll
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\obj\Debug\net9.0\refint\CDM.Domain.dll
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\obj\Debug\net9.0\CDM.Domain.pdb
+F:\Yggdrasil_Services\CDM_Digital\src\CDM.Domain\obj\Debug\net9.0\ref\CDM.Domain.dll

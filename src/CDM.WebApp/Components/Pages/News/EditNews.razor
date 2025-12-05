@@ -1,0 +1,219 @@
+﻿@attribute [Route(PageRoute.EditNews + "/{NewsId:guid}")]
+@attribute [AccessPoint(AppMenu.MenuNews, "Editar Noticia", AccessPointType.Page)]
+@using CDM.Application.Features.News.Commands
+@using CDM.Application.Features.News.Queries
+
+<PageHeader Title="Editar Noticia" Icon="@AppMenu.MenuNewsIcon">
+    <MudBreadcrumbs Items="_breadcrumbItems"></MudBreadcrumbs>
+</PageHeader>
+
+@if (_model != null)
+{
+    <EditForm Model="_model" OnValidSubmit="HandleValidSubmit">
+        <FluentValidationValidator @ref="_fluentValidationValidator" />
+        <MudGrid Spacing="2">
+            <MudItem xs="12">
+                <MudTextField @bind-Value="_model.Title"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Label="Titulo"
+                              For="@(() => _model.Title)"
+                              Disabled="_isSubmitting"
+                              HelperText="Titulo de la noticia">
+                </MudTextField>
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="_model.Summary"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Label="Resumen"
+                              For="@(() => _model.Summary)"
+                              Disabled="_isSubmitting"
+                              Lines="3"
+                              HelperText="Resumen de la noticia">
+                </MudTextField>
+            </MudItem>
+
+            <MudItem xs="12" sm="12" md="12">
+                <MudMarkdownEditor @bind-Value="_model.Content"
+                                   Label="Contenido"
+                                   EditorLabel="Editar Contenido"
+                                   Placeholder="Describe tu proyecto usando Markdown..."
+                                   Lines="20"
+                                   For="@(() => _model.Content)" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudStack Justify="Justify.FlexEnd" Spacing="2" Row="true">
+                    <MudButton Variant="Variant.Outlined"
+                               Color="Color.Default"
+                               OnClick="NavigateToNews"
+                               Disabled="_isSubmitting"
+                               StartIcon="@Icons.Material.Filled.ArrowBack">
+                        Cancelar
+                    </MudButton>
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               ButtonType="ButtonType.Submit"
+                               Disabled="_isSubmitting"
+                               StartIcon="@Icons.Material.Filled.Save"
+                               EndIcon="@(_isSubmitting ? Icons.Material.Filled.HourglassEmpty : null)">
+                        @(_isSubmitting ? "Actualizando..." : "Actualizar Noticia")
+                    </MudButton>
+                </MudStack>
+            </MudItem>
+        </MudGrid>
+    </EditForm>
+
+}
+
+@code {
+
+
+    #region Fields
+    [Parameter]
+    public Guid NewsId { get; set; }
+    private UpdateNewsCommand? _model;
+    private FluentValidationValidator? _fluentValidationValidator;
+    private List<SelectListItemDto>? _categories;
+    private bool _isSubmitting = false;
+    private bool _isLoading = true;
+    #endregion
+    #region Lifecycle Methods
+    protected override async Task OnInitializedAsync()
+    {
+        if (_model == null)
+        {
+            await LoadInitialData();
+        }
+    }
+
+    #endregion
+
+    #region Data Methods
+    private async Task LoadInitialData()
+    {
+        try
+        {
+            _isLoading = true;
+
+
+            // Cargar datos del producto
+            await LoadProductData();
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al cargar datos iniciales: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task LoadProductData()
+    {
+        var result = await _queryMediator.QueryAsync(new GetNewsByIdQuery
+        {
+            NewsId = NewsId
+        });
+
+        if (result.IsSuccess && result.Value != null)
+        {
+            var news = result.Value;
+            _model = new UpdateNewsCommand
+            {
+                NewsId = news.NewsId,
+                Title = news.Title,
+                Summary = news.Summary,
+                Content = news.Content,
+
+            };
+
+        }
+        else
+        {
+            _snackbarService.Add("No se pudo cargar el producto", Severity.Error);
+        }
+    }
+    #endregion
+
+    #region Event Handlers
+    private async Task HandleValidSubmit()
+    {
+        if (_isSubmitting) return;
+
+        if (!await ValidateFormAsync())
+            return;
+
+        await UpdateNewsAsync();
+    }
+
+    private async Task<bool> ValidateFormAsync()
+    {
+        if (_fluentValidationValidator != null)
+        {
+            var isValid = await _fluentValidationValidator.ValidateAsync(options =>
+            {
+                options.IncludeAllRuleSets();
+            });
+
+            if (!isValid)
+            {
+                _snackbarService.Add("Por favor, corrige los errores del formulario", Severity.Warning);
+                return false;
+            }
+        }
+
+
+
+        return true;
+    }
+    #endregion
+
+    #region CRUD Operations
+    private async Task UpdateNewsAsync()
+    {
+        if (_model == null) return;
+
+        _isSubmitting = true;
+
+        try
+        {
+            var result = await _commandMediator.SendAsync(_model);
+
+            if (result.IsSuccess)
+            {
+                _snackbarService.Add(result.SuccessMessage ?? "Producto creado exitosamente", Severity.Success);
+                await Task.Delay(500); // Pequeño delay para mostrar el mensaje
+                NavigateToNews();
+            }
+            else
+            {
+                var errorMessage = result.Errors?.FirstOrDefault() ?? "Error al crear el producto";
+                _snackbarService.Add(errorMessage, Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error inesperado: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+
+    private void NavigateToNews()
+    {
+        _navManager.NavigateTo("." + PageRoute.News);
+    }
+    #endregion
+
+    #region Breadcrumbs
+    private readonly List<BreadcrumbItem> _breadcrumbItems = new()
+{
+        new BreadcrumbItem("Noticias", href: PageRoute.News),
+        new BreadcrumbItem("Nuevo Noticia", href: null, disabled: true)
+    };
+    #endregion
+}

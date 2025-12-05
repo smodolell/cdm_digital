@@ -1,0 +1,279 @@
+﻿@attribute [Route(PageRoute.NewPoliticalBloc)]
+@attribute [AccessPoint(AppMenu.MenuCatalog, "Nuevo Bloque Político", AccessPointType.Page)]
+@using CDM.Application.Features.PoliticalBlocs.Commands
+@using CDM.Application.Features.PoliticalBlocs.DTOs
+@using CDM.Application.Features.PoliticalBlocs.Queries
+
+<PageHeader Title="Nuevo Bloque Político" Icon="@AppMenu.MenuCatalogIcon">
+    <MudBreadcrumbs Items="_breadcrumbItems"></MudBreadcrumbs>
+</PageHeader>
+
+<MudPaper Class="pa-8 ma-4" Elevation="2">
+    <EditForm Model="_model" OnValidSubmit="HandleValidSubmit">
+        <FluentValidationValidator @ref="_fluentValidationValidator" />
+
+        <MudGrid Spacing="4">
+
+            <!-- SECCIÓN LOGO -->
+            <MudItem xs="12" md="4" Class="d-flex justify-center">
+                <MudCard Class="pa-4" Elevation="0">
+                    <MudCardContent Class="d-flex flex-column align-center">
+                        <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-4">
+                            Logo del Bloque
+                        </MudText>
+
+                        <!-- Preview del Logo -->
+                        @if (_logoPreviewUrl != null)
+                        {
+                            <MudImage Src="@_logoPreviewUrl"
+                                      Width="150"
+                                      Height="150"
+                                      Class="mb-3 rounded-circle elevation-3"
+                                      Style="object-fit: cover; border: 2px solid var(--mud-palette-primary);" />
+                        }
+                        else
+                        {
+                            <MudPaper Width="150px"
+                                      Height="150px"
+                                      Class="mb-3 rounded-circle d-flex align-center justify-center elevation-1"
+                                      Style="border: 2px dashed var(--mud-palette-primary-lighten);">
+                                <MudIcon Icon="@Icons.Material.Filled.PhotoCamera"
+                                         Size="Size.Large"
+                                         Color="Color.Primary" />
+                            </MudPaper>
+                        }
+
+                        <!-- Upload Button -->
+                        <MudTooltip Text="Haz clic para subir una imagen">
+                            <MudFileUpload T="IBrowserFile"
+                                           Accept=".jpg, .jpeg, .png, .webp"
+                                           FilesChanged="OnLogoChanged"
+                                           Hidden
+                                           @ref="_fileUploadRef">
+                                <ActivatorContent>
+                                    <MudButton Variant="Variant.Outlined"
+                                               Color="Color.Primary"
+                                               StartIcon="@Icons.Material.Filled.FileUpload"
+                                               Size="Size.Small">
+                                        @(_logoFile != null ? "Cambiar Logo" : "Seleccionar Logo")
+                                    </MudButton>
+                                </ActivatorContent>
+                            </MudFileUpload>
+                        </MudTooltip>
+
+                        @if (_logoFile != null)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Success" Class="mt-2">
+                                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" />
+                                @_logoFile.Name
+                            </MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-2 text-center">
+                                Formatos: JPG, PNG, WEBP<br />
+                                Máx: 10MB
+                            </MudText>
+                        }
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            <!-- SECCIÓN FORMULARIO -->
+            <MudItem xs="12" md="8">
+                <MudGrid Spacing="3">
+
+                    <!-- Nombre -->
+                    <MudItem xs="12">
+                        <MudTextField @bind-Value="_model.Name"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Label="Nombre del Bloque Político"
+                                      For="@(() => _model.Name)"
+                                      Disabled="_isSubmitting"
+                                      Required="true"
+                                      HelperText="Ingrese el nombre oficial del bloque político"
+                                      AdornmentIcon="@Icons.Material.Filled.Group">
+                        </MudTextField>
+                    </MudItem>
+
+                    <!-- Color -->
+                    <MudItem xs="12" sm="6">
+                        <MudColorPicker Label="Color representativo"
+                                        Margin="Margin.Dense"
+                                        Variant="Variant.Outlined"
+                                        Disabled="_isSubmitting"
+                                        HelperText="Código HEX (ej: #FF0000)"
+                                        AdornmentIcon="@Icons.Material.Filled.Palette"
+                                        ColorPickerView="ColorPickerView.GridCompact"
+                                        @bind-Text="_model.Color" Style="@($"color: {_model.Color};")" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" Class="d-flex align-center">
+                        <MudPaper Class="pa-3 flex-grow-1" Elevation="0">
+                            <div class="d-flex justify-space-between align-center">
+                                <div>
+                                    <MudText Typo="Typo.body1" Class="mb-1">Estado</MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                        @(_model.Active ? "Activo" : "Inactivo")
+                                    </MudText>
+                                </div>
+                                <MudSwitch @bind-Value="_model.Active"
+                                           Color="Color.Primary"
+                                           Label="@(_model.Active ? "Activo" : "Inactivo")" />
+                            </div>
+                        </MudPaper>
+                    </MudItem>
+
+                </MudGrid>
+            </MudItem>
+            <!-- Botones de Acción -->
+            <MudItem xs="12" Class="mt-6">
+                <MudPaper Class="pa-3" Elevation="0" Style="background-color: var(--mud-palette-grey-lighten-5);">
+                    <MudStack Justify="Justify.FlexEnd" Spacing="3" Row="true">
+                        <MudButton Variant="Variant.Outlined"
+                                   Color="Color.Secondary"
+                                   OnClick="NavigateToPoliticalBlocs"
+                                   Disabled="_isSubmitting"
+                                   StartIcon="@Icons.Material.Filled.ArrowBack"
+                                   Size="Size.Large">
+                            Cancelar
+                        </MudButton>
+                        <MudButton Variant="Variant.Filled"
+                                   Color="Color.Primary"
+                                   ButtonType="ButtonType.Submit"
+                                   Disabled="_isSubmitting"
+                                   StartIcon="@Icons.Material.Filled.Save"
+                                   EndIcon="@(_isSubmitting ? Icons.Material.Filled.HourglassEmpty : null)"
+                                   Size="Size.Large">
+                            @(_isSubmitting ? "Creando..." : "Crear Bloque Político")
+                        </MudButton>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </EditForm>
+</MudPaper>
+
+@code {
+    #region Fields
+    private CreatePoliticalBlocCommand _model = new();
+    private FluentValidationValidator? _fluentValidationValidator;
+    private MudFileUpload<IBrowserFile>? _fileUploadRef;
+    private bool _isSubmitting = false;
+    private IBrowserFile? _logoFile;
+    private string? _logoPreviewUrl;
+    #endregion
+
+    #region Breadcrumbs
+    private readonly List<BreadcrumbItem> _breadcrumbItems = new()
+{
+        new BreadcrumbItem("Inicio", href: "/"),
+        new BreadcrumbItem("Bloques Políticos", href: PageRoute.PoliticalBlocs),
+        new BreadcrumbItem("Nuevo Bloque", href: null, disabled: true)
+    };
+    #endregion
+
+    #region Lifecycle Methods
+    protected override void OnInitialized()
+    {
+        // Inicializar con un color por defecto si es necesario
+        _model.Color ??= "#3f51b5";
+    }
+    #endregion
+
+    #region Event Handlers
+    private async Task HandleValidSubmit()
+    {
+        if (_isSubmitting) return;
+
+        if (!await ValidateFormAsync())
+            return;
+
+        await CreatePoliticalBlocAsync();
+    }
+
+    private async Task<bool> ValidateFormAsync()
+    {
+        if (_fluentValidationValidator == null)
+            return true;
+
+        var isValid = await _fluentValidationValidator.ValidateAsync(options =>
+        {
+            options.IncludeAllRuleSets();
+        });
+
+        if (!isValid)
+        {
+            _snackbarService.Add("Por favor, corrige los errores del formulario", Severity.Warning);
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task OnLogoChanged(IBrowserFile file)
+    {
+        _logoFile = file;
+        _model.Logo = file;
+
+        // Generar preview
+        await GenerateLogoPreview(file);
+        StateHasChanged();
+    }
+
+    private async Task GenerateLogoPreview(IBrowserFile file)
+    {
+        try
+        {
+            var buffer = new byte[file.Size];
+            await using var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
+            await stream.ReadAsync(buffer);
+            _logoPreviewUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(buffer)}";
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al generar vista previa: {ex.Message}", Severity.Error);
+        }
+    }
+
+    #endregion
+
+    #region CRUD Operations
+    private async Task CreatePoliticalBlocAsync()
+    {
+        _isSubmitting = true;
+        StateHasChanged();
+
+        try
+        {
+            var result = await _commandMediator.SendAsync(_model);
+
+            if (result.IsSuccess)
+            {
+                _snackbarService.Add("✅ Bloque político creado exitosamente", Severity.Success);
+                await Task.Delay(800);
+                NavigateToPoliticalBlocs();
+            }
+            else
+            {
+                var errorMessage = result.Errors?.FirstOrDefault() ?? "Error al crear el bloque político";
+                _snackbarService.Add($"❌ {errorMessage}", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"⚠️ Error inesperado: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+
+    private void NavigateToPoliticalBlocs()
+    {
+        _navManager.NavigateTo(PageRoute.PoliticalBlocs);
+    }
+    #endregion
+}

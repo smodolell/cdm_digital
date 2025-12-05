@@ -1,0 +1,56 @@
+﻿@using CDM.Web.Client.Services.DTOs
+
+<div class="card news-card h-100 shadow-sm hover-shadow">
+    <img src="@GetNewsImage(NewsItem.Id)" class="card-img-top" alt="@NewsItem.Title" style="height: 200px; object-fit: cover;" />
+    <div class="card-body d-flex flex-column">
+        <div class="mb-2">
+            <span class="badge @GetStateBadgeColor(NewsItem.State)">@NewsItem.State</span>
+            <small class="text-muted ms-2">
+                <i class="fas fa-calendar-alt"></i>
+                @NewsItem.CreatedAt.ToString("dd MMM yyyy")
+            </small>
+        </div>
+        <h5 class="card-title">@NewsItem.Title</h5>
+        <p class="card-text flex-grow-1">@GetSummary(NewsItem.Summary)</p>
+        <button @onclick="() => OnNewsSelected?.Invoke(NewsItem)"
+                class="btn btn-outline-primary btn-sm mt-auto align-self-start">
+            Leer más <i class="fas fa-arrow-right ms-1"></i>
+        </button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public NewsListItemDto NewsItem { get; set; } = null!;
+    [Parameter] public Action<NewsListItemDto>? OnNewsSelected { get; set; }
+
+    private string GetNewsImage(Guid newsId)
+    {
+        var images = new[]
+        {
+            "https://picsum.photos/400/300?random=1",
+            "https://picsum.photos/400/300?random=2",
+            "https://picsum.photos/400/300?random=3",
+            "https://picsum.photos/400/300?random=4"
+        };
+        
+        return images[2 % images.Length];
+    }
+
+    private string GetSummary(string? summary)
+    {
+        if (string.IsNullOrEmpty(summary))
+            return "No hay descripción disponible...";
+
+        return summary.Length > 120
+            ? summary.Substring(0, 120) + "..."
+            : summary;
+    }
+
+    private string GetStateBadgeColor(NewsState state) => state switch
+    {
+        NewsState.Draft => "bg-warning text-dark",
+        NewsState.Published => "bg-success",
+        NewsState.Filed => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+}

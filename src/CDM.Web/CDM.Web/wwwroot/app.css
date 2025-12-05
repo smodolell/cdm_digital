@@ -1,0 +1,236 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.site-footer {
+    margin-top: auto;
+    background-color: #212529 !important;
+}
+
+/* Anular los estilos por defecto de Blazor.Bootstrap */
+.bb-footer {
+    padding: 0 !important;
+    background-color: transparent !important;
+}
+
+/* Tus estilos personalizados */
+.custom-footer {
+    padding: 0 !important;
+    background-color: transparent !important;
+    margin-top: auto !important;
+}
+
+
+
+/* Estilos para los iconos de redes sociales */
+.social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: white !important;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+    .social-icon:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(163, 23, 22, 0.4);
+        background-color: #4083EA !important;
+    }
+
+/* Mejoras responsivas */
+@media (max-width: 768px) {
+    .social-icon {
+        width: 35px;
+        height: 35px;
+    }
+}
+/* Navbar más compacta */
+.navbar {
+    min-height: 60px;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+}
+
+.navbar-brand {
+    padding-top: 0.3125rem;
+    padding-bottom: 0.3125rem;
+}
+
+/* Dropdowns mejorados */
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    font-size: 0.9rem;
+}
+
+.dropdown-item {
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+}
+
+    .dropdown-item:hover {
+        background-color: #0d6efd;
+        color: white;
+    }
+
+/* Nav links más compactos */
+.nav-link {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+/* Responsive improvements */
+@media (max-width: 991.98px) {
+    .navbar-collapse {
+        margin-top: 0.5rem;
+    }
+
+    .navbar-nav .dropdown-menu {
+        border: none;
+        box-shadow: none;
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+}
+
+/* Logo responsive */
+@media (max-width: 576px) {
+    .navbar-brand img {
+        height: 30px;
+    }
+
+    .navbar-brand div {
+        font-size: 0.8rem;
+    }
+}
+
+
+
+/*NOTICIAS*/
+.news-portal {
+    min-height: 100vh;
+}
+
+.news-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.featured-news {
+    transition: transform 0.3s ease;
+}
+
+    .featured-news:hover {
+        transform: translateY(-5px);
+    }
+
+.news-card {
+    transition: all 0.3s ease;
+    border: none;
+}
+
+    .news-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+    }
+
+.hover-shadow {
+    transition: box-shadow 0.3s ease;
+}
+
+    .hover-shadow:hover {
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+.object-fit-cover {
+    object-fit: cover;
+}
+
+.empty-state {
+    padding: 3rem 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .news-header .display-4 {
+        font-size: 2rem;
+    }
+
+    .featured-news .row {
+        flex-direction: column;
+    }
+}
+
+.section-title {
+    color: #1a5276;
+    border-bottom: 2px solid #f39c12;
+    padding-bottom: 10px;
+    margin-bottom: 0;
+}
+
+.news-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    height: 100%;
+}
+
+    .news-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+.news-content {
+    line-height: 1.6;
+}
+
+    .news-content img {
+        max-width: 100%;
+        height: auto;
+    }
+
+.badge {
+    font-size: 0.7em;
+}
+
+.btn-primary {
+    background-color: #1a5276;
+    border-color: #1a5276;
+}
+
+    .btn-primary:hover {
+        background-color: #2874a6;
+        border-color: #2874a6;
+    }
+
+
+
+.scroll-to-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background-color: #1a5276;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    z-index: 9999;
+}
+
+.scroll-to-top:hover {
+    background-color: #2874a6;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+}

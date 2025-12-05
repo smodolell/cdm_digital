@@ -1,0 +1,19 @@
+﻿using CDM.Domain.Entities;
+
+namespace CDM.Domain.Specifications;
+
+public class UserSpec : Specification<User>
+{
+
+    public UserSpec(string? searchText)
+    {
+        if (!string.IsNullOrWhiteSpace(searchText))
+        {
+            Query.Where(u =>
+                u.UserName != null && u.UserName.Contains(searchText) ||
+                u.FullName.Contains(searchText)
+            );
+        }
+
+    }
+}

@@ -1,0 +1,109 @@
+﻿@attribute [Route(PageRoute.DetailNews + "/{NewsId:guid}")]
+@attribute [AccessPoint(AppMenu.MenuNews, "Detalle de Noticia", AccessPointType.Page)]
+@using CDM.Application.Features.News.DTOs
+@using CDM.Application.Features.News.Queries
+
+<PageHeader Title="Previsualizacion" Icon="@AppMenu.MenuNewsIcon">
+    <MudBreadcrumbs Items="_breadcrumbItems"></MudBreadcrumbs>
+</PageHeader>
+@if (_model != null)
+{
+
+    <FormSection Title="@_model.Title">
+        <ToolBarContent>
+            <MudButton StartIcon="@Icons.Material.Outlined.Edit"
+                       OnClick="EditClick">
+                @AppStrings.Edit
+            </MudButton>
+        </ToolBarContent>
+        <ChildContent>
+            <MudGrid>
+                <MudItem xs="12" sm="6" md="4">
+                    <ReadOnlyField Value="_model.Title" Label="Titulo"></ReadOnlyField>
+                </MudItem>
+                
+                <MudItem xs="12" sm="6" md="9">
+                    <MarkdownViewer Label="Descripción"
+                                    Value="@_model.Content"
+                                    Dense="true" />
+                </MudItem>
+        
+                <MudItem xs="12" sm="6" md="4">
+                    <ReadOnlyField Value="_model.UpdatedAt" Label="UpdatedAt"></ReadOnlyField>
+                </MudItem>
+        
+            </MudGrid>
+        </ChildContent>
+    </FormSection>
+}
+
+@code {
+    [Parameter]
+    public Guid NewsId { get; set; }
+    #region Fields
+    private NewsViewDto _model = new();
+    private bool _isLoading = true;
+    #endregion
+
+    #region Breadcrumbs
+    private readonly List<BreadcrumbItem> _breadcrumbItems = new()
+{
+        new BreadcrumbItem("Noticias", href: PageRoute.News),
+        new BreadcrumbItem("Detalle Noticia", href: null, disabled: true)
+    };
+
+    #endregion
+
+    #region Lifecycle Methods
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadInitialData();
+    }
+
+    #endregion
+
+    #region Data Methods
+    private async Task LoadInitialData()
+    {
+        try
+        {
+            _isLoading = true;
+
+
+            // Cargar datos del producto
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al cargar datos iniciales: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task LoadData()
+    {
+        var result = await _queryMediator.QueryAsync(new GetNewsByIdQuery
+        {
+            NewsId = NewsId
+        });
+
+        if (result.IsSuccess && result.Value != null)
+        {
+            _model = result.Value;
+        }
+        else
+        {
+            _snackbarService.Add("No se pudo cargar el producto", Severity.Error);
+        }
+    }
+    #endregion
+
+
+    private void EditClick()
+    {
+        _navManager.NavigateTo("." + PageRoute.EditNews + $"/{NewsId}", true);
+    }
+}

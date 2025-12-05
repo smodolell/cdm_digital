@@ -1,0 +1,149 @@
+﻿@using Markdig
+@using System.Linq.Expressions;
+@namespace CDM.WebApp.Components.Shared.Forms
+
+
+<MudCard>
+    <MudCardContent>
+        <MudGrid>
+            <!-- Pestañas -->
+            <MudItem xs="12">
+                <MudTabs @bind-ActivePanelIndex="ActiveTab" ApplyEffectsToContainer="false">
+                    <MudTabPanel Text="@EditorLabel">
+                        <MudTextField @bind-Value="Value"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Label="@Label"
+                                      Lines="@Lines"
+                                      Placeholder="@Placeholder"
+                                      Class="markdown-editor">
+                        </MudTextField>
+                    </MudTabPanel>
+                    <MudTabPanel Text="Vista Previa" Disabled="@(!EnablePreview)">
+                        <div class="markdown-preview-container">
+                            @if (string.IsNullOrEmpty(Value))
+                            {
+                                <MudText Color="Color.Secondary" Class="pa-4">
+                                    La vista previa aparecerá aquí...
+                                </MudText>
+                            }
+                            else
+                            {
+                                <div class="markdown-preview pa-4">
+                                    @((MarkupString)ConvertToHtml(Value))
+                                </div>
+                            }
+                        </div>
+                    </MudTabPanel>
+                    <MudTabPanel Text="Ayuda Markdown" Disabled="@(!EnableHelp)">
+                        <div class="markdown-help pa-4">
+                            <MudText Typo="Typo.h6" Class="mb-3">Guía Rápida de Markdown</MudText>
+                            <MudGrid>
+                                <MudItem xs="12" sm="6">
+                                    <MudText Typo="Typo.subtitle2" Class="mb-2">Encabezados</MudText>
+                                    <MudText Typo="Typo.body2"># H1<br>## H2<br>### H3</MudText>
+
+                                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Texto</MudText>
+                                    <MudText Typo="Typo.body2">**Negrita**<br>*Itálica*<br>~~Tachado~~</MudText>
+
+                                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Enlaces</MudText>
+                                    <MudText Typo="Typo.body2">[Texto](URL)</MudText>
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <MudText Typo="Typo.subtitle2" Class="mb-2">Listas</MudText>
+                                    <MudText Typo="Typo.body2">- Item 1<br>- Item 2<br>&nbsp;&nbsp;- Subitem</MudText>
+
+                                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Código</MudText>
+                                    <MudText Typo="Typo.body2">`código en línea`<br>```bloque de código```</MudText>
+
+                                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Citas</MudText>
+                                    <MudText Typo="Typo.body2">> Texto de cita</MudText>
+                                </MudItem>
+                            </MudGrid>
+                        </div>
+                    </MudTabPanel>
+                </MudTabs>
+            </MudItem>
+
+            <!-- Contador de caracteres -->
+            @if (ShowCharacterCount)
+            {
+                <MudItem xs="12">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-right">
+                        Caracteres: @(Value?.Length ?? 0)@(MaxLength > 0 ? $"/{MaxLength}" : "")
+                    </MudText>
+                </MudItem>
+            }
+
+            <!-- Mensaje de validación -->
+            @if (For != null)
+            {
+                <MudItem xs="12">
+                    <ValidationMessage For="@For" />
+                </MudItem>
+            }
+        </MudGrid>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    private string ConvertToHtml(string markdown)
+    {
+        if (string.IsNullOrEmpty(markdown))
+            return string.Empty;
+
+        var pipeline = new MarkdownPipelineBuilder()
+            .UseAdvancedExtensions()
+            .Build();
+
+        return Markdig.Markdown.ToHtml(markdown, pipeline);
+    }
+
+    private string _internalValue = string.Empty;
+
+    [Parameter]
+    public string Value
+    {
+        get => _internalValue;
+        set
+        {
+            if (_internalValue != value)
+            {
+                _internalValue = value;
+                ValueChanged.InvokeAsync(value);
+            }
+        }
+    }
+
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<string>>? For { get; set; }
+
+    [Parameter] public string Label { get; set; } = "Descripción";
+    [Parameter] public string EditorLabel { get; set; } = "Editor";
+    [Parameter] public string Placeholder { get; set; } = "Escribe tu contenido en formato Markdown...";
+
+    [Parameter] public int Lines { get; set; } = 10;
+    [Parameter] public int MaxLength { get; set; } = 0;
+    [Parameter] public bool EnablePreview { get; set; } = true;
+    [Parameter] public bool EnableHelp { get; set; } = true;
+    [Parameter] public bool ShowCharacterCount { get; set; } = true;
+
+    [Parameter] public int ActiveTab { get; set; } = 0;
+
+    private string InternalValue
+    {
+        get => _internalValue;
+        set
+        {
+            if (_internalValue != value)
+            {
+                _internalValue = value;
+                ValueChanged.InvokeAsync(value);
+            }
+        }
+    }
+    private void OnValueChanged()
+    {
+        ValueChanged.InvokeAsync(InternalValue);
+    }
+}

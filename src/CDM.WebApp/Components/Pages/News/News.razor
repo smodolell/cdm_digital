@@ -1,0 +1,359 @@
+﻿@attribute [Route(PageRoute.News)]
+@attribute [AccessPoint(AppMenu.MenuNews, "Noticias")]
+@using CDM.Application.Features.News.Commands
+@using CDM.Application.Features.News.DTOs
+@using CDM.Application.Features.News.Queries
+
+<PageHeader Title="Noticias" Icon="@AppMenu.MenuNewsIcon">
+    <MudBreadcrumbs Items="_breadcrumbItems"></MudBreadcrumbs>
+</PageHeader>
+
+<!-- Filtros de búsqueda -->
+@if (_filtersVisible)
+{
+    <MudExpansionPanels Outlined="true" Dense="true" Elevation="0">
+        <MudExpansionPanel @bind-Expanded="_advancedSearchExpanded">
+            <TitleContent>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Color="Color.Primary" Size="Size.Small" />
+                    <MudText Typo="Typo.h6" Class="font-weight-medium">Filtros de búsqueda</MudText>
+                </MudStack>
+            </TitleContent>
+            <ChildContent>
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField @bind-Value="_filter.SearchText"
+                                      Label="Buscar producto..."
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Adornment="Adornment.Start"
+                                      AdornmentIcon="@Icons.Material.Filled.Search"
+                                      OnKeyDown="OnSearchKeyDown" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudEnumSelect TEnum="NewsState?"
+                                       @bind-Value="_filter.State"
+                                       Margin="Margin.Dense"
+                                       Label="Estado del producto"
+                                       Clearable="true"
+                                       Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudDateRangePicker @bind-DateRange="_dateRange"
+                                            Label="Fecha de creación"
+                                            Margin="Margin.Dense"
+                                            Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="12">
+                        <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2">
+                            <MudButton Variant="Variant.Outlined"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Clear"
+                                       OnClick="ClearFilters"
+                                       Disabled="_loading">
+                                Limpiar
+                            </MudButton>
+                            <MudButton Variant="Variant.Filled"
+                                       Color="Color.Primary"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Search"
+                                       OnClick="ApplyFilters"
+                                       Disabled="_loading">
+                                Filtrar
+                            </MudButton>
+                        </MudStack>
+                    </MudItem>
+
+                </MudGrid>
+            </ChildContent>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+}
+
+<!-- DataGrid -->
+<MudDataGrid Outlined="true"
+             Dense="true"
+             Bordered="true"
+             Class="mt-2"
+             ServerData="GetTableData"
+             FixedHeader="true"
+             SortMode="SortMode.Single"
+             @ref="_dataGridRef"
+             Loading="_loading"
+             T="NewsListItemDto">
+    <ToolBarContent>
+        <MudSpacer></MudSpacer>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+            <MudTooltip Text="Alternar filtros">
+                <MudIconButton Icon="@Icons.Material.Outlined.FilterList"
+                               Color="Color.Primary"
+                               OnClick="ToggleFilters"
+                               Disabled="_loading" />
+            </MudTooltip>
+
+            <MudTooltip Text="Actualizar">
+                <MudIconButton Icon="@Icons.Material.Outlined.Refresh"
+                               Color="Color.Primary"
+                               OnClick="RefreshData"
+                               Disabled="_loading" />
+            </MudTooltip>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Outlined.Add"
+                       OnClick="AddClick"
+                       Disabled="_loading">
+                @AppStrings.New
+            </MudButton>
+        </MudStack>
+    </ToolBarContent>
+    <Columns>
+        <HierarchyColumn T="NewsListItemDto" />
+        <PropertyColumn Title="Titulo" Property="x=>x.Title" />
+        <PropertyColumn Title="CreatedAt" Property="x=>x.CreatedAt" />
+        <PropertyColumn Title="UpdatedAt" Property="x=>x.UpdatedAt" />
+        <PropertyColumn Title="PublishedDate" Property="x=>x.PublishedDate" />
+        <PropertyColumn Title="FiledDate" Property="x=>x.FiledDate" />
+        <PropertyColumn Title="Estado" Property="x=>x.State" />
+        <TemplateColumn HeaderStyle="width:140px;min-width:140px;" StickyRight="true" Resizable="false" Title="Acciones">
+            <CellTemplate>
+                <MudStack Row="true" Justify="Justify.Center" Spacing="1">
+                    <MudTooltip Text="Detalles">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Search"
+                                       Color="Color.Success"
+                                       OnClick="() => DetailClick(context.Item.Id)"
+                                       Disabled="_loading" />
+                    </MudTooltip>    
+                    <MudTooltip Text="Publicar">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Publish"
+                                       Color="Color.Success"
+                                       OnClick="() => PublishClick(context.Item)"
+                                       Disabled="_loading" />
+                    </MudTooltip>
+                    <MudTooltip Text="Editar">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Edit"
+                                       Color="Color.Primary"
+                                       OnClick="() => EditClick(context.Item.Id)"
+                                       Disabled="_loading" />
+                    </MudTooltip>
+                    <MudTooltip Text="Eliminar">
+                        <MudIconButton Size="Size.Small"
+                                       Icon="@Icons.Material.Outlined.Delete"
+                                       Color="Color.Error"
+                                       OnClick="() => DeleteClick(context.Item)"
+                                       Disabled="_loading" />
+                    </MudTooltip>
+                </MudStack>
+            </CellTemplate>
+        </TemplateColumn>
+    </Columns>
+    <ChildRowContent>
+        <MudGrid Spacing="2" Class="py-2">
+            <MudItem xs="12" sm="12" md="12">
+                <ReadOnlyField Value="@context.Item.Summary" Label="Descripción"></ReadOnlyField>
+            </MudItem>
+            
+            <MudItem xs="12" sm="6" md="4">
+                <ReadOnlyField Value="@context.Item.State" Label="Estado"></ReadOnlyField>
+            </MudItem>
+        </MudGrid>
+    </ChildRowContent>
+    <PagerContent>
+        <MudDataGridPager T="NewsListItemDto" />
+    </PagerContent>
+    <NoRecordsContent>
+        <MudText Align="Align.Center" Class="py-4">
+            <MudIcon Icon="@Icons.Material.Outlined.Inventory2" Size="Size.Large" Color="Color.Primary" />
+            <br />
+            No hay productos registrados
+        </MudText>
+    </NoRecordsContent>
+    <LoadingContent>
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    </LoadingContent>
+</MudDataGrid>
+
+@code {
+    #region Fields
+    private MudDataGrid<NewsListItemDto> _dataGridRef = null!;
+    private readonly List<BreadcrumbItem> _breadcrumbItems = new()
+{
+        new BreadcrumbItem("Productos", href: null, disabled: true)
+    };
+
+    private GetNewsQuery _filter = new();
+    private DateRange _dateRange = new();
+    private bool _filtersVisible = true;
+    private bool _advancedSearchExpanded = true;
+    private bool _loading = false;
+    #endregion
+
+
+
+    #region Data Methods
+    private async Task<GridData<NewsListItemDto>> GetTableData(GridState<NewsListItemDto> gridState)
+    {
+        try
+        {
+            _loading = true;
+            StateHasChanged();
+
+            ConfigureFilter(gridState);
+            var paginatedList = await _queryMediator.QueryAsync(_filter);
+
+            return new GridData<NewsListItemDto>()
+            {
+                TotalItems = (int)paginatedList.PagedInfo.TotalRecords,
+                Items = paginatedList.Value
+            };
+        }
+        catch (Exception ex)
+        {
+            _snackbarService.Add($"Error al cargar productos: {ex.Message}", Severity.Error);
+            return new GridData<NewsListItemDto>() { TotalItems = 0, Items = Enumerable.Empty<NewsListItemDto>() };
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ConfigureFilter(GridState<NewsListItemDto> gridState)
+    {
+        _filter.Page = gridState.Page + 1;
+        _filter.PageSize = gridState.PageSize;
+
+        // Configurar fechas
+        _filter.CreatedFrom = _dateRange.Start?.Date;
+        _filter.CreatedTo = _dateRange.End?.Date.AddDays(1).AddSeconds(-1);
+
+        // Configurar ordenamiento
+        var sortDefinition = gridState.SortDefinitions.FirstOrDefault();
+        if (sortDefinition != null)
+        {
+            _filter.SortColumn = sortDefinition.SortBy;
+            _filter.SortDescending = sortDefinition.Descending;
+        }
+        else
+        {
+            _filter.SortColumn = nameof(NewsListItemDto.Title);
+            _filter.SortDescending = false;
+        }
+    }
+    #endregion
+
+    #region UI Handlers
+    private async Task RefreshData()
+    {
+        if (_dataGridRef != null)
+        {
+            await _dataGridRef.ReloadServerData();
+        }
+    }
+
+    private async Task ApplyFilters()
+    {
+        await RefreshData();
+    }
+
+    private async Task ClearFilters()
+    {
+        _filter = new GetNewsQuery();
+        _dateRange = new DateRange();
+        await RefreshData();
+    }
+
+    private void ToggleFilters()
+    {
+        _filtersVisible = !_filtersVisible;
+        StateHasChanged();
+    }
+
+    private async Task OnSearchKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await ApplyFilters();
+        }
+    }
+    #endregion
+
+    #region CRUD Operations
+    private void AddClick()
+    {
+        _navManager.NavigateTo("." + PageRoute.AddNews);
+    }
+
+    private void EditClick(Guid id)
+    {
+        _navManager.NavigateTo("." + PageRoute.EditNews + $"/{id}", true);
+    }
+
+    private void DetailClick(Guid id)
+    {
+        _navManager.NavigateTo("." + PageRoute.DetailNews+ $"/{id}", true);
+    }
+
+    private async Task PublishClick(NewsListItemDto item)
+    {
+        await _dialogService.ShowConfirmDialog($"¿Desea publicar la noticia {item.Title}?", "Publicar Noticia", async (e) =>
+        {
+            try
+            {
+                var result = await _commandMediator.SendAsync(new PublishNewsCommand
+                {
+                    NewsId = item.Id
+                });
+                if (result.IsSuccess)
+                {
+                    await _dataGridRef.ReloadServerData();
+                    _snackbarService.Add(result.SuccessMessage ?? "Producto eliminado exitosamente", Severity.Success);
+                }
+                else
+                {
+                    _snackbarService.Add(result.Errors.FirstOrDefault() ?? "", MudBlazor.Severity.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                _snackbarService.Add($"Error: {ex.Message}", Severity.Error);
+            }
+        });
+    }
+
+
+
+    private async Task DeleteClick(NewsListItemDto item)
+    {
+        await _dialogService.ShowConfirmDialog($"¿Desea eliminar el Producto {item.Title}?", "Eliminar Noticia ", async (e) =>
+        {
+            try
+            {
+                var result = await _commandMediator.SendAsync(new DeleteNewsCommand
+                {
+                    NewsId = item.Id
+                });
+                if (result.IsSuccess)
+                {
+                    await _dataGridRef.ReloadServerData();
+                    _snackbarService.Add(result.SuccessMessage ?? "Producto eliminado exitosamente", Severity.Success);
+                }
+                else
+                {
+                    _snackbarService.Add(result.Errors.FirstOrDefault() ?? "", MudBlazor.Severity.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                _snackbarService.Add($"Error: {ex.Message}", Severity.Error);
+            }
+        });
+    }
+
+
+    #endregion
+}

@@ -1,0 +1,89 @@
+﻿@namespace CDM.WebApp.Components.Shared.Forms
+@using Markdig
+
+@if (Dense)
+{
+    <!-- Dense mode: Pure d-flex layout, Label fixed width for consistent alignment, Markdown content adapts to remaining space -->
+    <div class="d-flex align-start">
+        <!-- Label area: Fixed width for consistent cross-column alignment -->
+        <div class="flex-shrink-0 pr-3" style="width: 140px;">
+            <span class="mud-typography mud-typography-body2 mud-text-secondary" style="font-weight: 500;">
+                @Label
+            </span>
+        </div>
+        <!-- Markdown content area: Occupy remaining space -->
+        <div class="flex-grow-1">
+            @if (Value == null || string.IsNullOrWhiteSpace(Value.ToString()))
+            {
+                <span class="mud-text-disabled" style="font-style: italic;">—</span>
+            }
+            else
+            {
+                <div class="markdown-viewer dense-viewer">
+                    @((MarkupString)ConvertToHtml(Value.ToString()!))
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <!-- Standard mode: Label on top, markdown content below, pure CSS implementation -->
+    <div>
+        <div class="mb-1">
+            <span class="mud-typography mud-typography-body2 mud-text-secondary" style="font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+                @Label
+            </span>
+        </div>
+        <div>
+            @if (Value == null || string.IsNullOrWhiteSpace(Value.ToString()))
+            {
+                <span class="mud-text-disabled" style="font-style: italic;">—</span>
+            }
+            else
+            {
+                <div class="markdown-viewer standard-viewer">
+                    @((MarkupString)ConvertToHtml(Value.ToString()!))
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public object? Value { get; set; }
+
+    [Parameter]
+    public bool Dense { get; set; } = false;
+
+    [Parameter]
+    public bool EnableExtendedFeatures { get; set; } = true;
+
+    private string ConvertToHtml(string markdown)
+    {
+        if (string.IsNullOrWhiteSpace(markdown))
+            return string.Empty;
+
+        try
+        {
+            var pipelineBuilder = new MarkdownPipelineBuilder();
+
+            if (EnableExtendedFeatures)
+            {
+                pipelineBuilder.UseAdvancedExtensions();
+            }
+
+            var pipeline = pipelineBuilder.Build();
+            return Markdig.Markdown.ToHtml(markdown, pipeline);
+        }
+        catch (Exception)
+        {
+            // Fallback: return plain text if markdown processing fails
+            return System.Net.WebUtility.HtmlEncode(markdown);
+        }
+    }
+}

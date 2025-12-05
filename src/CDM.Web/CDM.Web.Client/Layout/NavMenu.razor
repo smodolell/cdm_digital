@@ -1,0 +1,130 @@
+﻿<nav class="navbar navbar-expand-lg fixed-top navbar-light bg-light shadow">
+    <div class="container-fluid">
+        <!-- Logo y Marca - Versión compacta -->
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <img src="/images/logo.png" alt="CDM Digital" height="35" class="d-inline-block">
+            <div class="ms-2 d-none d-sm-block">
+                <div class="fw-bold" style="font-size: 0.9rem;">Concejo Deliberante</div>
+                <div class="small" style="font-size: 0.7rem;">San Jose de Metán</div>
+            </div>
+        </a>
+
+        <!-- Botón Hamburguesa -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCDM">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Menú -->
+        <div class="collapse navbar-collapse" id="navbarCDM">
+            <ul class="navbar-nav me-auto">
+
+                <!-- INSTITUCIÓN -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-building me-1"></i>Institución
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <NavLink class="dropdown-item" href="@PageRoute.History" Match="NavLinkMatch.All">
+                                <i class="bi bi-clock-history me-2"></i>Historia
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink class="dropdown-item" href="@PageRoute.Authority" Match="NavLinkMatch.All">
+                                <i class="bi bi-person-badge me-2"></i>Autoridades
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink class="dropdown-item" href="@PageRoute.Councilor" Match="NavLinkMatch.All">
+                                <i class="bi bi-people me-2"></i>Concejales
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink class="dropdown-item" href="@PageRoute.Resolutions" Match="NavLinkMatch.All">
+                                <i class="bi bi-journal-text me-2"></i>Resoluciones
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink class="dropdown-item" href="@PageRoute.Regulations" Match="NavLinkMatch.All">
+                                <i class="bi bi-journal-text me-2"></i>Normativas
+                            </NavLink>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- SERVICIOS -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-handbag me-1"></i>Servicios
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/atencion-vecino"><i class="bi bi-telephone me-2"></i>Atención al Vecino</a></li>
+                        <li><a class="dropdown-item" href="/centro-mediacion"><i class="bi bi-shield-check me-2"></i>Centro de Mediación</a></li>
+                        <li><a class="dropdown-item" href="/violencia-genero"><i class="bi bi-gender-female me-2"></i>Violencia de Género</a></li>
+                        <li><a class="dropdown-item" href="/siniestros-viales"><i class="bi bi-car-front me-2"></i>Siniestros Viales</a></li>
+                        <li><a class="dropdown-item" href="/autogestion"><i class="bi bi-laptop me-2"></i>Autogestión</a></li>
+                    </ul>
+                </li>
+
+                <!-- NOTICIAS -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-newspaper me-1"></i>Noticias
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            @*<NavLink class="dropdown-item" href="@PageRoute.News" Match="NavLinkMatch.All">*@
+                            <NavLink class="dropdown-item" href="/news" Match="NavLinkMatch.All">
+                                <i class="bi bi-card-text me-2"></i>Noticias
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink class="dropdown-item" href="@PageRoute.PhotoGallery" Match="NavLinkMatch.All">
+                                <i class="bi bi-images me-2"></i>Galería de Fotos
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink class="dropdown-item" href="@PageRoute.Videos" Match="NavLinkMatch.All">
+                                <i class="bi bi-camera-video me-2"></i>Videos
+                            </NavLink>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- CONSULTAS -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-question-circle me-1"></i>Consultas
+                    </a>
+                    <ul class="dropdown-menu">
+                        <NavLink class="dropdown-item" href="@PageRoute.Contact" Match="NavLinkMatch.All">
+                            <i class="bi bi-telephone-outbound me-2"></i>Contactos
+                        </NavLink>
+                        <li><a class="dropdown-item" href="/mesa-entrada"><i class="bi bi-inbox me-2"></i>Mesa de Entrada</a></li>
+                    </ul>
+                </li>
+
+            </ul>
+
+            <!-- Buscador y elementos adicionales -->
+            <form class="d-flex me-2">
+                <div class="input-group input-group-sm">
+                    <input type="text" class="form-control" placeholder="Buscar..." style="width: 150px;">
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Accesibilidad -->
+            <div class="navbar-nav">
+                <a class="nav-link" href="/accesibilidad" title="Accesibilidad">
+                    <i class="bi bi-universal-access"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Espacio para compensar el navbar fixed -->
+<div style="padding-top: 76px;"></div>

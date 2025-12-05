@@ -1,0 +1,38 @@
+﻿<MudDrawer @bind-Open="_layoutState.NavIsOpen"
+           ClipMode="DrawerClipMode.Never"
+           Elevation="2">
+    <MudDrawerHeader Class="d-flex align-center">
+        @if (_themeState.IsDark)
+        {
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <MudImage Src="/images/logo.png" Height="35" Class="d-inline-block" />
+                <div class="ms-2 d-none d-sm-block">
+                    <div class="fw-bold" style="font-size: 0.9rem;">Concejo Deliberante</div>
+                    <div class="small" style="font-size: 0.7rem;">Metán</div>
+                </div>
+            </a>
+        }
+        else
+        {
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <MudImage Src="/images/logo.png" Height="35" Class="d-inline-block" />
+                <div class="ms-2 d-none d-sm-block">
+                    <div class="fw-bold" style="font-size: 0.9rem;">Concejo Deliberante</div>
+                    <div class="small" style="font-size: 0.7rem;">Metán</div>
+                </div>
+            </a>
+        }
+    </MudDrawerHeader>
+    <MudNavMenu Margin="Margin.Dense" Color="Color.Primary" Rounded="true" Class="pa-2">
+        @if (NavMenuItems == null)
+        {
+            <p><em>Cargando...</em></p>
+        }
+        else
+        {
+            <NavItemMenu NavMenuItems="NavMenuItems" NavTo="NavTo" />
+        }
+        <LogoutButton></LogoutButton>
+    </MudNavMenu>
+</MudDrawer>
+

@@ -1,0 +1,66 @@
+﻿@using CDM.Application.Common.Models.Configurations
+@using CDM.Application.Common.Interfaces
+@inject IConfigurationService _configurationService
+@inject ISnackbar _snackbarService
+
+@if (_model != null)
+{
+    <EditForm Model="_model" OnValidSubmit="YouTubeConfigSubmit" style="width:100%;">
+        <DataAnnotationsValidator />
+
+        <MudText Typo="Typo.h6" Class="mt-4 mb-3" Color="Color.Primary">
+            <i class="bi bi-youtube me-2"></i>Configuración de YouTube
+        </MudText>
+
+        <MudTextField Class="mt-4"
+                      @bind-Value="_model.ApiKey"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Placeholder="API Key"
+                      For="@(() => _model.ApiKey)"
+                      Label="API Key">
+        </MudTextField>
+
+        <MudTextField Class="mt-4"
+                      @bind-Value="_model.ChannelId"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Placeholder="Channel ID"
+                      For="@(() => _model.ChannelId)"
+                      Label="Channel ID">
+        </MudTextField>
+
+        <div class="d-flex mt-4">
+            <MudSpacer />
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       ButtonType="ButtonType.Submit"
+                       StartIcon="@Icons.Material.Filled.Save">Guardar</MudButton>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private YouTubeConfig? _model;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        await GetSettingsAsync();
+    }
+
+    private async Task GetSettingsAsync()
+    {
+        if (_model == null)
+        {
+            _model = await _configurationService.GetYouTubeConfigAsync();
+        }
+    }
+
+    private async Task YouTubeConfigSubmit()
+    {
+        if (_model == null) return;
+        await _configurationService.SaveYouTubeConfigAsync(_model);
+        _snackbarService.Add("¡Configuración de YouTube guardada exitosamente!", Severity.Success);
+    }
+}
